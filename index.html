@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA, gently</title>
+<meta name="claude:search" content="A calm, interactive beginner's guide to data structures and algorithms in C++, split into short chapters you go through one step at a time. Each chapter has an everyday analogy, a small demo you can click through, commented C++ code with the language bits explained, a quick quiz and a list of practice problems. Works like an interactive textbook or course with progress tracking and a roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10121b);--ink:light-dark(#171a2b,#eceef8);--mut:light-dark(#575c76,#a6abc6);--soft:light-dark(#f4f6ff,#181b2a);--line:light-dark(#e2e5f3,#2b2f44);--blue:light-dark(#2f5bff,#8aa2ff);--blueb:light-dark(#2f5bff,#2341c4);--coral:light-dark(#e8462a,#ff8b74);--sun:#ffc23d;--mint:light-dark(#0d9a70,#3fd9a8);--sunbg:light-dark(#fff5da,#2a2413);--bluebg:light-dark(#edf1ff,#1b2142);--coralbg:light-dark(#fff0ec,#2e1b17);--mintbg:light-dark(#e4f7ef,#11291f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.1;margin:0 0 .5em}
+a{color:var(--blue)}
+code{font:.92em 'JetBrains Mono',ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+pre{overflow-x:auto}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:var(--blue)}.btn:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff}.pri:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input{font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:7em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:8;height:62px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:21px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo span{color:var(--blue)}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);white-space:nowrap}
+.bar{width:clamp(70px,18vw,200px);height:8px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .4s}
+#menu{display:none}
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr)}
+aside{position:sticky;top:62px;height:calc(100dvh - 62px);overflow-y:auto;border-right:1px solid var(--line);padding:18px 12px 48px;background:var(--bg)}
+aside h4{font-size:14px;color:var(--mut);margin:20px 10px 6px;display:flex;align-items:center;gap:8px;font-weight:600}
+aside h4 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+aside a{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:16px}
+aside a:hover{background:var(--soft)}
+aside a.on{background:var(--bluebg);font-weight:600}
+aside a s{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);text-decoration:none;display:grid;place-items:center;font-size:11px;color:#fff}
+aside a.done s{background:var(--mint);border-color:var(--mint)}
+aside a.done s::after{content:"✓"}
+.home-link{font-weight:600}
+@media(max-width:900px){
+.wrap{grid-template-columns:minmax(0,1fr)}
+aside{position:fixed;left:0;top:62px;bottom:0;height:auto;width:min(310px,88vw);z-index:9;transform:translateX(-105%);transition:transform .2s;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+body.open aside{transform:none}
+#menu{display:inline-flex}
+.prog span{display:none}
+}
+main{padding:clamp(20px,4vw,44px) max(16px,4vw) 80px}
+.page{max-width:780px;margin:0 auto}
+.foot{margin-top:56px;font-size:14px;color:var(--mut)}
+</style>
+<header class="top">
+  <button class="btn" id="menu" aria-label="Open chapter list">Chapters</button>
+  <a class="logo" href="#">DSA, <span>gently</span></a>
+  <div class="prog"><span id="pct">0 of 17 done</span><div class="bar"><i id="pbar"></i></div></div>
+</header>
+
+<style>
+.hero{background:var(--blueb);color:#fff;border-radius:26px;padding:clamp(24px,5vw,52px);max-width:1100px;margin:0 auto}
+.hero h1{font-size:clamp(36px,6vw,54px);font-weight:800;margin-bottom:14px}
+.hero p{font-size:18px;max-width:60ch;margin:0 0 22px;opacity:.95}
+.hero .btn{background:#fff;color:#1b2a8a;border-color:#fff}
+.hero .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;font-size:15px}
+.how b{background:rgba(255,255,255,.14);padding:6px 12px;border-radius:99px;font-weight:600}
+.how em{font-style:normal;opacity:.7;align-self:center}
+.metro{max-width:1100px;margin:36px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}
+.metro h3{font-size:20px;display:flex;align-items:center;gap:10px}
+.metro h3 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.metro ol{list-style:none;margin:0;padding:0 0 0 2px;border-left:6px solid var(--c);margin-left:4px}
+.metro li{position:relative;padding:0 0 14px 22px}
+.metro li::before{content:"";position:absolute;left:-14px;top:13px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
+.metro li.done::before{background:var(--c)}
+.metro a{display:block;text-decoration:none;color:var(--ink);padding:6px 10px;border-radius:10px;min-height:44px}
+.metro a:hover{background:var(--soft)}
+.metro a b{display:block;font-size:17px}
+.metro a small{color:var(--mut);font-size:14px}
+</style>
+<div class="wrap">
+<aside id="side" aria-label="Chapters"></aside>
+<main id="main"><div class="page"><h1>DSA, gently</h1><p>Loading your chapters…</p></div></main>
+</div>
+
+<style>
+.kick{color:var(--mut);font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kick .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.donepill{background:var(--mintbg);color:var(--mint);font-weight:600;padding:2px 10px;border-radius:99px;font-size:14px}
+.page>h1{font-size:clamp(32px,5vw,46px);font-weight:800}
+.lead{font-size:19px;color:var(--mut);margin:0 0 22px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.steps button{border-radius:99px;min-height:40px;padding:0 16px}
+.steps button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button.seen:not(.on){border-color:var(--mint)}
+.panel h2{font-size:26px;margin-top:6px}
+.panel p{margin:0 0 14px}
+.box{border-radius:18px;padding:18px 22px;margin:22px 0}
+.box h3{font-size:18px;margin-bottom:8px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.an{background:var(--sunbg)}.cb{background:var(--bluebg)}.tip{background:var(--coralbg)}.rem{background:var(--soft)}
+.box ul{margin:0;padding-left:20px}.box li{margin:6px 0}
+.cost{display:grid;gap:6px;margin:10px 0 0}
+.cost div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg)}
+.o{font:600 14px 'JetBrains Mono',monospace;padding:3px 9px;border-radius:8px;white-space:nowrap}
+.o.f{background:var(--mintbg);color:var(--mint)}.o.m{background:var(--bluebg);color:var(--blue)}.o.s{background:var(--coralbg);color:var(--coral)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.nav .pri{margin-left:auto}
+.ol{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.ol li{counter-increment:s;position:relative;padding:10px 0 10px 50px;border-bottom:1px solid var(--line)}
+.ol li::before{content:counter(s);position:absolute;left:0;top:8px;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+.sheet{display:grid;gap:8px;margin:14px 0}
+.sheet div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:12px;background:var(--soft);align-items:center}
+.sheet b{color:var(--coral)}
+@media(max-width:520px){.sheet div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+
+<style>
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px}
+.codehead h3{font-size:17px;margin:0}
+.codehead .btn{min-height:36px;padding:0 12px;font-size:14px}
+pre{background:#141726;color:#e9ebf7;border-radius:16px;padding:18px;margin:0;font:14px/1.65 'JetBrains Mono',ui-monospace,monospace;tab-size:4}
+pre .k{color:#8fb0ff}pre .s{color:#ffd27a}pre .c{color:#8a90ad;font-style:italic}pre .n{color:#ff9f88}
+dl.bits{margin:0;display:grid;gap:10px}
+dl.bits dt{font:600 15px 'JetBrains Mono',monospace;color:var(--blue);overflow-wrap:anywhere}
+dl.bits dd{margin:2px 0 0}
+</style>
+
+<style>
+.demo{border:1.5px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,24px);background:var(--soft);margin:12px 0 18px}
+.inp{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}
+.inp label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.cnt{font-size:14px;color:var(--mut);margin-left:auto}
+.note{min-height:3.2em;margin:14px 0 0!important;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.cell{width:50px;min-height:72px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;font:inherit;transition:all .25s}
+button.cell{cursor:pointer}
+.cell b{font-size:19px;line-height:1.2}
+.cell small{font-size:13px;color:var(--mut)}
+.cell em{font:600 13px Figtree,sans-serif;color:var(--coral);font-style:normal;min-height:1.2em;white-space:nowrap}
+.cell.hi{background:var(--blue);border-color:var(--blue);color:#fff}.cell.hi small,.cell.hi em{color:#fff}
+.cell.ok{background:var(--mintbg);border-color:var(--mint)}
+.cell.bad{background:var(--coralbg);border-color:var(--coral)}
+.cell.mv{background:var(--sunbg);border-color:var(--sun)}
+.cell.win{background:var(--bluebg);border-color:var(--blue)}
+.cell.lo{opacity:.3}
+.lrow{display:flex;gap:10px;align-items:center;margin:8px 0}
+.lrow>span{width:70px;flex:none;font-size:14px;color:var(--mut);font-weight:600}
+.brow{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.brow span{font:600 14px 'JetBrains Mono',monospace}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:18px;background:var(--bg);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%;border-radius:9px;transition:width .2s}
+input[type=range]{width:100%;padding:0;border:0;accent-color:var(--blue);background:none}
+.hooks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hook{border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px;min-height:84px;display:flex;flex-direction:column;gap:4px;transition:all .25s}
+.hook small{color:var(--mut);font-size:13px}
+.hook span{background:var(--bluebg);border-radius:8px;padding:2px 8px;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.hook i{color:var(--mut);font-size:13px}
+.hook.hi{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluebg)}
+.cups{display:flex;flex-wrap:wrap;gap:6px}
+.cup{border:2px solid var(--line);border-radius:10px;background:var(--bg);width:46px;text-align:center;padding:4px 0}
+.cup span{display:block;font-weight:800}
+.cup b{display:block;font-weight:600;font-size:15px}
+.cup b+b{border-top:1px dashed var(--line)}
+.cup.bad{border-color:var(--coral);background:var(--coralbg)}.cup.ok{border-color:var(--mint)}
+.stackv{display:flex;flex-direction:column;gap:6px;max-width:300px}
+.frame{padding:10px 14px;border-radius:12px;background:var(--bg);border:2px solid var(--line);font:600 15px 'JetBrains Mono',monospace;transition:all .25s}
+.frame span{color:var(--mut);font-weight:400}
+.frame.ok{border-color:var(--mint);background:var(--mintbg)}
+.cap{font-size:13px;color:var(--mut);margin:0 0 6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.two h4{font-size:17px}
+.plates{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-height:60px}
+.plate{width:130px;padding:6px 10px;border-radius:999px;background:var(--bg);border:2px solid var(--line);text-align:center;font-weight:600}
+.plate.hi{border-color:var(--blue);background:var(--bluebg)}
+.ll{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.ll .cell{width:54px}
+.ll .nul{width:56px;opacity:.7}
+.arr{width:30px;text-align:center;font-size:22px;color:var(--blue);font-weight:800}
+.tree{position:relative;height:230px;max-width:520px;margin:0 auto}
+.tree svg{position:absolute;inset:0;width:100%;height:100%}
+.tree svg line{stroke:var(--line);stroke-width:3}
+.tnode{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2.5px solid var(--line);background:var(--bg);display:grid;place-items:center;font-weight:800;transition:all .25s}
+.tnode.ok{background:var(--mintbg);border-color:var(--mint)}
+.tnode.hi{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.12)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;gap:3px;max-width:430px}
+.gc{aspect-ratio:1;border-radius:6px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;transition:background .25s}
+.gc.w{background:var(--ink);border-color:var(--ink)}
+.gc.v{background:var(--mintbg)}
+.gc.f{background:var(--blue);color:#fff}
+.gc.se{background:var(--sun);color:#1b1b1b;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+
+<style>
+.q{margin:0 0 28px}
+.q h3{font-size:18px;line-height:1.35}
+.q .btn{display:flex;width:100%;text-align:left;margin:8px 0;padding:10px 16px;height:auto;font-weight:400;line-height:1.4}
+.q .btn.right{background:var(--mintbg);border-color:var(--mint);font-weight:600}
+.q .btn.wrong{background:var(--coralbg);border-color:var(--coral)}
+.why{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:6px;font-size:16px}
+.score{font-weight:600;color:var(--mint)}
+.plist{list-style:none;padding:0;margin:14px 0}
+.plist li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);margin:8px 0;flex-wrap:wrap}
+.plist input{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex:none}
+.plist a{font-weight:600;flex:1;text-decoration:none;color:var(--ink);min-width:160px}
+.plist a:hover{color:var(--blue);text-decoration:underline}
+.plist li.got a{color:var(--mut);text-decoration:line-through}
+.d{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
+.d.Easy{background:var(--mintbg);color:var(--mint)}.d.Medium{background:var(--sunbg);color:light-dark(#8a5a00,var(--sun))}
+</style>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'dsa-gently-v1';
+let S = {done: [], prac: []};
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s && Array.isArray(s.done)) S.done = s.done; if (s && Array.isArray(s.prac)) S.prac = s.prac; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const ST = {
+  warm: ['Warm up', 'var(--blue)'],
+  pat: ['Patterns', 'var(--coral)'],
+  tools: ['Thinking tools', 'var(--sun)'],
+  big: ['The big ones', 'var(--mint)'],
+  end: ['Finish line', 'var(--ink)']
+};
+
+/* ---------------- CHAPTERS ---------------- */
+const C = [
+{
+ id:'start', st:'warm', t:'Start here', m:10,
+ lead:'What DSA actually is, and the only C++ you need to begin.',
+ idea:`<p><b>DSA is two things.</b> <b>Data structures</b> are ways of storing stuff: a list, a labelled shelf, a pile of plates. <b>Algorithms</b> are step-by-step recipes for doing something with that stuff: find it, sort it, count it.</p>
+<p>Interviews test one skill: given a problem, can you pick the right container and the right recipe, and say why it's fast. That's it. You don't need to be a genius, you need to recognise about 12 patterns. This site teaches those 12.</p>`,
+ an:`<p>Think of a kitchen. The <b>containers</b> (jars, spice rack, fridge shelves) are data structures. The <b>recipes</b> are algorithms. A good cook isn't someone who memorised 1,000 recipes; they know that if spices are on a labelled rack, grabbing cumin takes one second instead of opening every jar.</p>`,
+ keys:[`Each chapter has five short steps: <b>The idea → See it → Code → Quick check → Practice</b>. Use the buttons at the top of each chapter, or your ← → arrow keys.`,
+  `Do one chapter per sitting. About 30 minutes each.`,
+  `The practice problems are on LeetCode (free account). Do the Easy ones first. Being stuck is normal: after 20 minutes, read the solution, then re-write it yourself tomorrow.`,
+  `Your progress is saved in this browser.`],
+ code:[['Your first C++ program', String.raw`#include <bits/stdc++.h>   // loads the whole standard library at once
+using namespace std;        // lets you write "vector" instead of "std::vector"
+
+int main() {                // the program starts running here
+    int age = 21;           // a whole number
+    string name = "Sam";    // some text
+    cout << "Hi " << name << ", you are " << age << endl;   // print it
+
+    for (int i = 0; i < 3; i++) {   // repeat 3 times: i = 0, then 1, then 2
+        cout << i << " ";
+    }
+    return 0;               // 0 means "finished fine"
+}`],['What LeetCode actually asks you to write', String.raw`// LeetCode writes main() for you. You only fill in one function.
+class Solution {
+public:
+    int addTwo(int a, int b) {   // takes two ints, gives back an int
+        return a + b;
+    }
+};`]],
+ bits:[['cout << x << endl','Prints <code>x</code>, then a new line. The <code>&lt;&lt;</code> arrows push things toward the screen.'],
+  ['int, string, bool, char','Types: whole number, text, true/false, a single character. C++ wants you to say the type when you make a variable.'],
+  ['for (int i = 0; i < 3; i++)','Three parts: start at 0; keep going while <code>i &lt; 3</code>; add 1 after each round. <code>i++</code> means "add one to i".'],
+  [';','Every statement ends with a semicolon. Forgetting it is the most common error you\'ll see.'],
+  ['Where do I run this?','No install needed: paste it into any online C++ compiler, or just use LeetCode\'s editor (pick C++ in the language menu).']],
+ quiz:[['A data structure is…',['A way to store and organise data','A programming language','A kind of computer chip'],0,'It\'s the container. The algorithm is what you do with what\'s inside it.'],
+  ['On LeetCode, what do you write?',['The whole program, including main()','Just the function inside class Solution','Nothing, it\'s multiple choice'],1,'LeetCode handles input and output. You only write the function.'],
+  ['for (int i = 0; i < 3; i++) runs how many times?',['2','3','4'],1,'i takes the values 0, 1 and 2. When i becomes 3, the check i < 3 fails and the loop stops.']]
+},
+{
+ id:'bigo', st:'warm', t:'Big-O: how fast is fast', m:15,
+ lead:'A way to say how much slower your code gets when the input gets bigger.',
+ idea:`<p>Interviewers always ask "what's the time complexity?" They don't want seconds. They want to know: <b>if the input gets 10× bigger, how much more work does your code do?</b></p>
+<p>We call the input size <b>n</b> (like the number of items in a list) and count roughly how many steps the code takes as n grows. That count, with the small details thrown away, is the Big-O.</p>`,
+ an:`<p>You're looking for your friend at a party of n people.</p><ul>
+<li><b>O(1)</b>: they're standing at the door. One step, no matter how big the party.</li>
+<li><b>O(log n)</b>: someone keeps saying "they're in the left half of the room", and you halve the room each time.</li>
+<li><b>O(n)</b>: you walk past every person once.</li>
+<li><b>O(n²)</b>: you introduce every person to every other person.</li></ul>`,
+ keys:[`One loop over the data → <b>O(n)</b>. A loop inside a loop → <b>O(n²)</b>.`,
+  `Cutting the problem in half each step → <b>O(log n)</b>. Sorting → <b>O(n log n)</b>.`,
+  `Throw away constants and small terms: 3n + 100 is just O(n), and n² + n is O(n²).`,
+  `<b>Space complexity</b> is the same idea for extra memory you use (an extra array of size n = O(n) space).`,
+  `Quick rule from n: up to ~10⁵ items → you need O(n) or O(n log n). Up to a few thousand → O(n²) is fine. Under ~20 → even trying every combination is fine. (A computer does roughly 100 million simple steps a second.)`],
+ cost:[['O(1)','f','constant'],['O(log n)','f','logarithmic'],['O(n)','m','linear'],['O(n log n)','m','sorting'],['O(n²)','s','nested loops'],['O(2ⁿ)','s','every combination']],
+ demo:'bigo', dnote:'Drag the slider to make the input bigger. Watch how the bars grow differently.',
+ code:[['What each one looks like in code', String.raw`// O(1): one step, no matter how big the array is
+int first = arr[0];
+
+// O(n): touches each item once
+for (int i = 0; i < n; i++) {
+    sum += arr[i];
+}
+
+// O(n^2): for every item, look at every item again
+for (int i = 0; i < n; i++) {
+    for (int j = 0; j < n; j++) {
+        // compare arr[i] with arr[j]
+    }
+}
+
+// O(log n): halve the problem every round
+while (n > 1) {
+    n = n / 2;
+}`]],
+ bits:[['// comment','Anything after <code>//</code> on a line is a note for humans. The computer ignores it.'],
+  ['n / 2','With whole numbers, division drops the decimal: <code>7 / 2</code> is <code>3</code>.'],
+  ['sum += arr[i]','Short for <code>sum = sum + arr[i]</code>.']],
+ quiz:[['Two nested loops, each going over all n items. Big-O?',['O(n)','O(n²)','O(log n)'],1,'n rounds of the outer loop, each doing n rounds of the inner loop: n × n.'],
+  ['3n + 100 simplifies to…',['O(3n)','O(n)','O(100)'],1,'Constants and small terms are dropped. Only the growth shape matters.'],
+  ['n = 100,000. Which is probably too slow?',['O(n log n)','O(n)','O(n²)'],2,'n² is 10 billion steps, around 100 seconds. Interview limits are about a second.']]
+},
+{
+ id:'arrays', st:'warm', t:'Arrays & vectors', m:25,
+ lead:'The simplest container: a row of numbered boxes.',
+ idea:`<p>An array is a row of boxes sitting side by side in memory. Each box has a number called its <b>index</b>, and counting starts at <b>0</b>, not 1.</p>
+<p>Because the boxes sit right next to each other, jumping to box 5 is instant. The downside: squeezing something into the front means shoving every other item over by one.</p>
+<p>In C++ you'll almost always use <code>vector</code>, which is an array that can grow.</p>`,
+ an:`<p>A row of cinema seats. You can walk straight to seat 7, no need to check seats 0 to 6 first. But if a new person must sit in seat 0 and everyone has to stay in order, the whole row stands up and shuffles one seat right.</p>`,
+ cost:[['Read or change arr[i]','f','O(1)'],['Add or remove at the end','f','O(1)'],['Add or remove at the front or middle','s','O(n)'],['Find a value (unsorted)','m','O(n)']],
+ demo:'arrays', dnote:'Click any box to read it. Then try adding to the end versus the front and compare the step counts.',
+ code:[['Everyday vector moves', String.raw`vector<int> nums = {4, 8, 15, 16, 23};   // a resizable array of ints
+
+cout << nums[0];        // 4   (first box is index 0)
+cout << nums.size();    // 5   (how many items)
+
+nums.push_back(42);     // add to the end      O(1)
+nums.pop_back();        // remove from the end O(1)
+
+// go through every item
+for (int x : nums) {
+    cout << x << " ";
+}
+
+// same, but you also get the index
+for (int i = 0; i < nums.size(); i++) {
+    cout << i << ": " << nums[i] << endl;
+}`],['Pattern: prefix sums (sum of any range in one step)', String.raw`// pre[i] = sum of the first i numbers
+vector<int> pre(nums.size() + 1, 0);
+for (int i = 0; i < nums.size(); i++) {
+    pre[i + 1] = pre[i] + nums[i];
+}
+// sum of nums[l..r] (both included):
+int rangeSum = pre[r + 1] - pre[l];`]],
+ bits:[['vector<int>','A vector that holds <code>int</code>s. The type in the angle brackets says what goes inside: <code>vector&lt;string&gt;</code>, <code>vector&lt;char&gt;</code>, etc.'],
+  ['for (int x : nums)','Read it as "for each x in nums". Use it when you don\'t need the index.'],
+  ['vector<int> pre(n, 0)','Makes n boxes, all starting at 0.'],
+  ['nums[10] on a 5-item vector','C++ won\'t politely warn you. It reads garbage or crashes. The last valid index is always <code>size() - 1</code>.']],
+ tips:[`Off-by-one is the #1 bug. Ask yourself: does my loop touch the last item? Does it go one past it?`,
+  `Many array problems become easy once you sort first, or once you add a hash map (two chapters from now).`,
+  `"Sum of a range" questions → prefix sums.`],
+ quiz:[['What\'s the index of the first item?',['1','0','-1'],1,'C++ counts from 0. A 5-item array uses indexes 0 to 4.'],
+  ['Cost of inserting at the front of n items?',['O(1)','O(n)','O(log n)'],1,'Every existing item has to shift right by one box.'],
+  ['nums has 5 items. Last valid index?',['5','4','6'],1,'size() - 1 = 4.']],
+ prac:[['Running Sum of 1d Array','running-sum-of-1d-array','Easy'],['Move Zeroes','move-zeroes','Easy'],['Best Time to Buy and Sell Stock','best-time-to-buy-and-sell-stock','Easy'],['Maximum Subarray','maximum-subarray','Medium'],['Product of Array Except Self','product-of-array-except-self','Medium']]
+},
+{
+ id:'strings', st:'warm', t:'Strings', m:25,
+ lead:'Text is just an array of characters, with one extra trick.',
+ idea:`<p>A string is an array of characters. Everything from the last chapter still works: <code>s[0]</code>, <code>s.size()</code>, loops.</p>
+<p>The extra trick: <b>characters are secretly numbers.</b> <code>'a'</code> is stored as 97, <code>'b'</code> as 98, and so on. So <code>c - 'a'</code> turns any lowercase letter into a number from 0 to 25, which means you can count letters using a plain 26-box array.</p>`,
+ an:`<p>A string is a bead necklace with one letter per bead. Counting letters is like tipping the beads into 26 cups labelled a to z. Two words are <b>anagrams</b> if their cups end up identical.</p>`,
+ demo:'strings', dnote:'Type two words. Each cup counts one letter. Matching cups means the words are anagrams.',
+ code:[['String basics + counting letters', String.raw`string s = "hello";
+
+cout << s[0];          // 'h'
+cout << s.size();      // 5
+s += " world";         // glue text onto the end
+
+// count each lowercase letter
+int count[26] = {0};   // 26 boxes, all 0
+for (char c : s) {
+    if (c >= 'a' && c <= 'z') {
+        count[c - 'a']++;   // 'a' -> box 0, 'b' -> box 1 ... 'z' -> box 25
+    }
+}
+
+reverse(s.begin(), s.end());    // flip the string in place
+string part = s.substr(0, 3);   // 3 characters starting at index 0`]],
+ bits:[["'a' vs \"a\"",'Single quotes = one <code>char</code>. Double quotes = a <code>string</code>. Mixing them up is a classic error.'],
+  ["c - 'a'","Subtracting two chars gives the distance between them: <code>'c' - 'a'</code> is 2."],
+  ['s.begin(), s.end()','"From the start to the end." Lots of built-in C++ tools (reverse, sort) take a range like this.'],
+  ['&&  ||  !','"and", "or", "not".']],
+ tips:[`Anagram, "same letters", "most frequent letter" → count with a 26-box array or a hash map.`,
+  `Palindrome (reads the same backwards) → two pointers, coming up soon.`,
+  `C++ strings can be changed in place: <code>s[0] = 'H'</code> works.`],
+ quiz:[["What is 'c' - 'a'?",['2','3',"'c'"],0,"a is 0 steps from a, b is 1, c is 2."],
+  ['Two words are anagrams when…',['They have the same letters with the same counts','They start with the same letter','They have the same length'],0,'listen and silent: same letters, same counts, different order.'],
+  ['A single character in C++ uses…',['Single quotes','Double quotes','Backticks'],0,"'x' is a char. \"x\" is a string that happens to have one character."]],
+ prac:[['Reverse String','reverse-string','Easy'],['Valid Anagram','valid-anagram','Easy'],['First Unique Character in a String','first-unique-character-in-a-string','Easy'],['Longest Common Prefix','longest-common-prefix','Easy'],['Ransom Note','ransom-note','Easy']]
+},
+{
+ id:'hashing', st:'pat', t:'Hash maps & sets', m:30,
+ lead:'The single most useful tool in interviews.',
+ idea:`<p>A <b>hash map</b> stores pairs: <b>key → value</b>, like name → phone number. Give it a key, and it hands back the value almost instantly, without searching.</p>
+<p>A <b>hash set</b> is the same thing with only keys. It answers one question really fast: "have I seen this before?"</p>
+<p>Why it matters: lots of slow solutions have "search for something" inside a loop, which is O(n²). Swap the search for a hash map lookup and it becomes O(n).</p>`,
+ an:`<p>A coat check at a party. You hand over your coat and they hang it on hook 17. Later you say your name, they know it's hook 17, and walk straight there. They never check every coat. The rule that turns your name into a hook number is called the <b>hash function</b>.</p>`,
+ cost:[['Insert a key','f','O(1) on average'],['Look up a key','f','O(1) on average'],['Delete a key','f','O(1) on average'],['Extra memory','m','O(n)']],
+ demo:'hashing', dnote:'Type a name and store it. The page shows the exact maths that picks the hook. Then try finding a name.',
+ code:[['Maps and sets', String.raw`unordered_map<string, int> age;   // key: name, value: age
+age["Sam"] = 21;                  // add (or update)
+age["Lee"] = 25;
+
+if (age.count("Sam")) {           // is "Sam" a key? 1 = yes, 0 = no
+    cout << age["Sam"];           // 21
+}
+
+unordered_set<int> seen;          // only keys
+seen.insert(5);
+if (seen.count(5)) cout << "seen it";
+
+// classic: how often does each number appear?
+vector<int> nums = {3, 1, 3, 2, 3};
+unordered_map<int, int> freq;
+for (int x : nums) freq[x]++;     // freq[3] ends up as 3`],['Two Sum, the most famous interview question', String.raw`// Find two indexes whose values add up to target.
+vector<int> twoSum(vector<int>& nums, int target) {
+    unordered_map<int, int> where;          // value -> its index
+    for (int i = 0; i < nums.size(); i++) {
+        int need = target - nums[i];        // the partner I'm looking for
+        if (where.count(need)) {
+            return {where[need], i};        // seen it already: done
+        }
+        where[nums[i]] = i;                 // remember this one for later
+    }
+    return {};                              // no pair found
+}`]],
+ bits:[['unordered_map<K, V>','A hash map from keys of type K to values of type V.'],
+  ['map<K, V>','Same idea but keeps keys sorted. Slightly slower: O(log n) per operation.'],
+  ['freq[x]++','If x isn\'t in the map yet, it starts at 0 automatically, then becomes 1.'],
+  ['vector<int>& nums','The <code>&amp;</code> means "use the original, don\'t copy it". Faster, and you\'ll see it on almost every LeetCode function.'],
+  ['return {a, b};','Builds a small vector on the spot and returns it.']],
+ tips:[`Hear "have I seen…", "count", "find a pair", "group by", "duplicates"? Reach for a hash map or set.`,
+  `Trade-off you should say out loud: faster time, but O(n) extra memory.`,
+  `In Two Sum, check for the partner <i>before</i> storing the current number, so a number can't pair with itself.`],
+ quiz:[['Best container for "have I seen this number before?"',['vector','unordered_set','string'],1,'A set answers "is it in here?" in O(1) on average.'],
+  ['Average cost of looking up a key in unordered_map?',['O(1)','O(n)','O(n²)'],0,'The hash function jumps straight to the right spot.'],
+  ['Two Sum with a hash map runs in…',['O(n²)','O(n)','O(log n)'],1,'One pass over the array, with an O(1) lookup each time.']],
+ prac:[['Two Sum','two-sum','Easy'],['Contains Duplicate','contains-duplicate','Easy'],['Valid Anagram','valid-anagram','Easy'],['Group Anagrams','group-anagrams','Medium'],['Top K Frequent Elements','top-k-frequent-elements','Medium'],['Longest Consecutive Sequence','longest-consecutive-sequence','Medium']]
+},
+{
+ id:'two-pointers', st:'pat', t:'Two pointers', m:30,
+ lead:'Two indexes walking through the array instead of a loop inside a loop.',
+ idea:`<p>Keep two index variables and move them cleverly. Two common shapes:</p>
+<ul><li><b>Opposite ends</b>: one starts at the left, one at the right, and they walk toward each other. Usually needs a <b>sorted</b> array.</li>
+<li><b>Slow and fast</b>: both go left to right, one faster. Used for "remove in place" or "move zeroes" problems.</li></ul>
+<p>Each pointer only moves forward (or only backward), so the whole thing is O(n), with no extra memory.</p>`,
+ an:`<p>Two friends search a bookshelf sorted from cheapest to priciest. They want two books that add up to exactly ₹500. One starts at the cheap end, one at the expensive end. Total too high? The one at the expensive end steps toward cheaper books. Too low? The cheap-end friend steps toward pricier ones. Nobody ever has to go back.</p>`,
+ demo:'twoptr', dnote:'The array is sorted. Change the target, then step through and watch L and R close in.',
+ code:[['Pair with a target sum (sorted array)', String.raw`bool hasPair(vector<int>& a, int target) {
+    int L = 0, R = a.size() - 1;
+    while (L < R) {
+        int sum = a[L] + a[R];
+        if (sum == target) return true;
+        if (sum < target) L++;   // need bigger: move the left pointer right
+        else R--;                // need smaller: move the right pointer left
+    }
+    return false;
+}`],['Palindrome check', String.raw`bool isPalindrome(string s) {
+    int L = 0, R = s.size() - 1;
+    while (L < R) {
+        if (s[L] != s[R]) return false;   // mismatch: not a palindrome
+        L++;
+        R--;
+    }
+    return true;
+}`]],
+ bits:[['bool','A true/false value.'],
+  ['== vs =','<code>==</code> compares, <code>=</code> assigns. Writing <code>if (x = 5)</code> is a sneaky bug.'],
+  ['int L = 0, R = a.size() - 1;','Declares two variables in one line.'],
+  ['!=','"Not equal".']],
+ tips:[`Signals: sorted array, "pair", "triplet", "palindrome", "in place", "without extra space".`,
+  `3Sum = sort, then for each number, run two pointers on the rest.`,
+  `Interviewers like this one because it's O(n) time and O(1) extra space. Say both.`],
+ quiz:[['Sorted array, a[L] + a[R] is too small. What moves?',['L moves right','R moves left','Both move'],0,'Moving L right picks a bigger number. Moving R left would only make the sum smaller.'],
+  ['Opposite-end two pointers usually needs the array to be…',['Sorted','Inside a hash map','Reversed first'],0,'Sorting is what tells you which direction makes the sum bigger or smaller.'],
+  ['Time complexity of two pointers here?',['O(n)','O(n²)','O(1)'],0,'Every step moves a pointer inward, so at most n steps in total.']],
+ prac:[['Valid Palindrome','valid-palindrome','Easy'],['Remove Duplicates from Sorted Array','remove-duplicates-from-sorted-array','Easy'],['Two Sum II (sorted input)','two-sum-ii-input-array-is-sorted','Medium'],['Container With Most Water','container-with-most-water','Medium'],['3Sum','3sum','Medium']]
+},
+{
+ id:'sliding-window', st:'pat', t:'Sliding window', m:30,
+ lead:'For anything about a continuous stretch of an array or string.',
+ idea:`<p>When a question asks about a <b>contiguous</b> stretch (a subarray or substring), keep a "window" from index L to index R. As you slide it, <b>add</b> the item that enters on the right and <b>remove</b> the item that leaves on the left. You never recount the whole window.</p>
+<ul><li><b>Fixed size</b>: the window is always k wide. Move both ends together.</li>
+<li><b>Variable size</b>: keep growing R. Whenever the window breaks the rule, shrink it from L until it's valid again.</li></ul>`,
+ an:`<p>You're watching a long train through a window that shows exactly 3 carriages. When the train moves along by one carriage, you don't recount all 3. One carriage left your view and one arrived. Update and move on.</p>`,
+ demo:'window', dnote:'Find the biggest sum of k neighbours. Change k, then step through.',
+ code:[['Fixed window: biggest sum of k neighbours', String.raw`int maxSumK(vector<int>& a, int k) {
+    int sum = 0;
+    for (int i = 0; i < k; i++) sum += a[i];   // the first window
+    int best = sum;
+    for (int R = k; R < a.size(); R++) {
+        sum += a[R];          // new item enters on the right
+        sum -= a[R - k];      // old item leaves on the left
+        best = max(best, sum);
+    }
+    return best;
+}`],['Variable window: longest substring with no repeats', String.raw`int longestUnique(string s) {
+    unordered_set<char> inWindow;
+    int L = 0, best = 0;
+    for (int R = 0; R < s.size(); R++) {
+        while (inWindow.count(s[R])) {   // repeat! shrink from the left
+            inWindow.erase(s[L]);
+            L++;
+        }
+        inWindow.insert(s[R]);
+        best = max(best, R - L + 1);     // current window length
+    }
+    return best;
+}`]],
+ bits:[['max(a, b)','Gives the bigger of two values. <code>min</code> does the opposite.'],
+  ['R - L + 1','How many items sit between L and R, counting both ends.'],
+  ['erase(x)','Removes x from a set or map.']],
+ tips:[`Signals: "subarray", "substring", "contiguous", "longest", "shortest", "at most k".`,
+  `Variable window recipe: grow R every step; while the window is broken, move L; then update the answer.`,
+  `It's O(n) because each item enters the window once and leaves at most once.`],
+ quiz:[['Sliding window works on…',['Contiguous stretches','Any items in any order','Only sorted arrays'],0,'The window is always one unbroken stretch from L to R.'],
+  ['Window from L = 2 to R = 5. Length?',['3','4','5'],1,'R - L + 1 = 4. Indexes 2, 3, 4 and 5.'],
+  ['In a variable window, the window breaks the rule. You…',['Move L forward','Start over from scratch','Move R back'],0,'Shrink from the left until it\'s valid again. R only goes forward.']],
+ prac:[['Maximum Average Subarray I','maximum-average-subarray-i','Easy'],['Longest Substring Without Repeating Characters','longest-substring-without-repeating-characters','Medium'],['Minimum Size Subarray Sum','minimum-size-subarray-sum','Medium'],['Longest Repeating Character Replacement','longest-repeating-character-replacement','Medium'],['Permutation in String','permutation-in-string','Medium']]
+},
+{
+ id:'binary-search', st:'pat', t:'Binary search', m:30,
+ lead:'Halve the search space every step. A million items take about 20 checks.',
+ idea:`<p>In a <b>sorted</b> list, look at the middle item. Is your target bigger? Then it can't be anywhere in the left half, so throw that half away. Smaller? Throw away the right half. Repeat.</p>
+<p>Each check halves what's left, which makes it O(log n). 1,000,000 items → about 20 checks.</p>`,
+ an:`<p>The "guess my number from 1 to 100" game, where you're told "higher" or "lower". The smart move is always to guess the middle: 50, then 75, then 62… You'll never need more than 7 guesses. Or flipping through a dictionary: you open near the middle, not at page 1.</p>`,
+ demo:'bsearch', dnote:'Pick a target and step through. Greyed-out boxes have been thrown away.',
+ code:[['The standard template', String.raw`int binarySearch(vector<int>& a, int target) {
+    int lo = 0, hi = a.size() - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;        // the middle, written safely
+        if (a[mid] == target) return mid;    // found it
+        if (a[mid] < target) lo = mid + 1;   // target is on the right
+        else hi = mid - 1;                   // target is on the left
+    }
+    return -1;                               // not in the array
+}`],['Built-in versions', String.raw`vector<int> a = {1, 3, 5, 7, 9};
+bool there = binary_search(a.begin(), a.end(), 7);   // true
+
+// first position whose value is >= 6
+int pos = lower_bound(a.begin(), a.end(), 6) - a.begin();   // 3`]],
+ bits:[['lo + (hi - lo) / 2','Same as <code>(lo + hi) / 2</code>, but can\'t overflow. An <code>int</code> tops out around 2.1 billion.'],
+  ['lower_bound(...) - a.begin()','<code>lower_bound</code> gives a position (an "iterator"). Subtracting <code>a.begin()</code> turns it into a normal index.']],
+ tips:[`Use <code>lo &lt;= hi</code> and move to <code>mid + 1</code> / <code>mid - 1</code>. Getting these wrong causes infinite loops.`,
+  `The big idea: <b>binary search on the answer</b>. If you can check "is X enough?", and the answers go no, no, no, yes, yes, then binary search finds the first yes. (Koko Eating Bananas is the classic example.)`,
+  `"Sorted" or "find the minimum value that works" → think binary search.`],
+ quiz:[['About how many checks for 1,000,000 sorted items?',['About 20','About 1,000','About 500,000'],0,'2²⁰ is just over a million, so 20 halvings get you down to one item.'],
+  ['a[mid] < target. What next?',['lo = mid + 1','hi = mid - 1','return -1'],0,'The target is bigger, so it must be to the right of mid.'],
+  ['Binary search needs…',['Sorted data (or a yes/no flip point)','A hash map','Recursion'],0,'Halving only works if you know which side the answer is on.']],
+ prac:[['Binary Search','binary-search','Easy'],['Search Insert Position','search-insert-position','Easy'],['Sqrt(x)','sqrtx','Easy'],['Koko Eating Bananas','koko-eating-bananas','Medium'],['Search in Rotated Sorted Array','search-in-rotated-sorted-array','Medium'],['Find Minimum in Rotated Sorted Array','find-minimum-in-rotated-sorted-array','Medium']]
+},
+{
+ id:'recursion', st:'tools', t:'Recursion', m:40,
+ lead:'A function that solves a problem by calling itself on a smaller version.',
+ idea:`<p>Recursion has exactly two parts:</p>
+<ul><li><b>Base case</b>: a problem so tiny you just know the answer. This is the stop sign.</li>
+<li><b>Recursive step</b>: shrink the problem, call yourself on the smaller one, and use its answer.</li></ul>
+<p>The hard part is trust. Don't trace every call in your head. Assume the smaller call already works, and only ask "how do I use its answer?"</p>
+<p><b>Backtracking</b> is recursion that tries a choice, explores everything after it, then <b>undoes</b> the choice and tries the next. It's how you list every subset or every ordering.</p>`,
+ an:`<p>You're in a dark cinema and want to know your row number. You ask the person in front: "what row are you in?" They ask the person in front of them, and so on, until the front row says "1" (base case). Each person adds 1 and passes it back. Nobody had to see the whole cinema.</p>`,
+ demo:'recursion', dnote:'Watch the call stack. Calls pile up until the base case, then answers come back down one by one.',
+ code:[['Factorial', String.raw`int factorial(int n) {
+    if (n <= 1) return 1;            // base case: stop here
+    return n * factorial(n - 1);     // trust the smaller call
+}
+// factorial(4) = 4 * 3 * 2 * 1 = 24`],['Backtracking: every subset of a list', String.raw`vector<vector<int>> all;
+
+void build(vector<int>& nums, int i, vector<int>& cur) {
+    if (i == nums.size()) {      // made a choice for every number
+        all.push_back(cur);
+        return;
+    }
+    build(nums, i + 1, cur);     // choice 1: skip nums[i]
+
+    cur.push_back(nums[i]);      // choice 2: take nums[i]
+    build(nums, i + 1, cur);
+    cur.pop_back();              // undo, so the next branch starts clean
+}`]],
+ bits:[['void','The function gives nothing back. A bare <code>return;</code> just leaves early.'],
+  ['vector<vector<int>>','A list of lists. Here, a list of subsets.'],
+  ['The call stack','Each call gets its own copy of its variables, stacked like plates. Forget the base case and the pile grows until the program crashes with a "stack overflow".']],
+ tips:[`Always write the base case first.`,
+  `Backtracking template: choose → explore → un-choose. Subsets, permutations and combination sums all use it.`,
+  `Trees and graphs (later) are almost all recursion, so time spent here pays off twice.`],
+ quiz:[['A recursive function with no base case will…',['Crash with a stack overflow','Return 0','Run fine'],0,'It keeps calling itself forever until memory for the call stack runs out.'],
+  ['What does factorial(3) return?',['3','6','9'],1,'3 × 2 × 1 = 6.'],
+  ['Why does backtracking call pop_back() after exploring?',['To undo the choice before trying the next one','To save memory','To sort the result'],0,'The next branch should start from the same state the previous one did.']],
+ prac:[['Fibonacci Number','fibonacci-number','Easy'],['Pow(x, n)','powx-n','Medium'],['Subsets','subsets','Medium'],['Permutations','permutations','Medium'],['Combination Sum','combination-sum','Medium']]
+},
+{
+ id:'sorting', st:'tools', t:'Sorting', m:25,
+ lead:'You\'ll rarely write a sort, but you\'ll use one constantly.',
+ idea:`<p>In interviews you call <code>sort()</code>, which takes O(n log n). What actually matters:</p>
+<ul><li><b>Sorting first</b> often turns a hard problem into an easy one (duplicates end up next to each other, two pointers start working, overlapping intervals line up).</li>
+<li><b>Custom ordering</b>: telling sort what "smaller" means for your data.</li>
+<li>The idea behind <b>merge sort</b>, because "split in half, solve each half, combine" (divide and conquer) comes up everywhere.</li></ul>`,
+ an:`<p>Sorting 1,000 exam papers with friends. Split the pile in half and give each half to a friend. They split theirs again, and so on, until everyone holds one paper (already sorted!). Then pairs merge: look at the top paper of two sorted piles and always take the smaller one. That merge step is the whole trick.</p>`,
+ cost:[['sort() / merge sort','m','O(n log n)'],['Quick sort','m','O(n log n) average, O(n²) worst'],['Bubble / insertion sort','s','O(n²)']],
+ demo:'sorting', dnote:'Two piles are already sorted. Step through merging them into one sorted pile.',
+ code:[['Sorting in practice', String.raw`vector<int> a = {5, 2, 9, 1};
+sort(a.begin(), a.end());                    // 1 2 5 9
+sort(a.begin(), a.end(), greater<int>());    // 9 5 2 1
+
+// custom order: sort intervals by their start time
+vector<vector<int>> iv = {{3, 5}, {1, 4}, {6, 8}};
+sort(iv.begin(), iv.end(), [](const vector<int>& x, const vector<int>& y) {
+    return x[0] < y[0];     // true means "x goes before y"
+});
+// iv is now {1,4}, {3,5}, {6,8}`]],
+ bits:[['greater<int>()','Flips the order to biggest-first.'],
+  ['[](...) { ... }','A <b>lambda</b>: a tiny unnamed function written right where you need it. Here it answers "should x come before y?"'],
+  ['const vector<int>& x','"Look at x, but don\'t copy it and don\'t change it."']],
+ tips:[`Sort first for: duplicates, pairs (then two pointers), merging intervals, and greedy "take the smallest first" problems.`,
+  `Mention the cost: sorting adds O(n log n), so your total can't be better than that.`,
+  `Know the names and their speeds. Interviewers rarely ask you to code merge sort from memory, but they may ask how it works.`],
+ quiz:[['How fast is sort()?',['O(n log n)','O(n)','O(n²)'],0,'C++\'s sort uses a mix of quick sort and other tricks to guarantee O(n log n).'],
+  ['When merging two sorted piles, you take…',['The smaller of the two top items','The bigger of the two top items','Items from pile A first'],0,'The smallest remaining item must be on top of one of the piles.'],
+  ['In a custom sort, the lambda returns true when…',['x should come before y','x equals y','y should come before x'],0,'It\'s answering "is x smaller than y?" in your own definition of smaller.']],
+ prac:[['Contains Duplicate (try it by sorting)','contains-duplicate','Easy'],['Sort Colors','sort-colors','Medium'],['Merge Intervals','merge-intervals','Medium'],['Largest Number','largest-number','Medium'],['Sort an Array (write merge sort)','sort-an-array','Medium']]
+},
+{
+ id:'stacks-queues', st:'tools', t:'Stacks & queues', m:30,
+ lead:'Two containers that only let you touch one end.',
+ idea:`<p><b>Stack</b>: last in, first out. You only ever touch the top.</p>
+<p><b>Queue</b>: first in, first out. Join at the back, leave from the front.</p>
+<p>Both do everything in O(1). Their power is in the rule, not the speed: a stack naturally remembers "the most recent thing still open", and a queue naturally processes things "in the order they arrived".</p>`,
+ an:`<p><b>Stack</b> = a pile of plates, the undo button, or your browser's back button. <b>Queue</b> = the line at a chai stall. Whoever came first gets served first.</p>`,
+ demo:'stacks', dnote:'Push and pop on both. Notice which item leaves each time.',
+ code:[['Stack and queue basics', String.raw`stack<int> st;
+st.push(1); st.push(2); st.push(3);
+cout << st.top();    // 3  (last one in)
+st.pop();            // removes 3
+cout << st.size();   // 2
+
+queue<int> q;
+q.push(1); q.push(2); q.push(3);
+cout << q.front();   // 1  (first one in)
+q.pop();             // removes 1`],['Valid parentheses, the classic stack question', String.raw`bool isValid(string s) {
+    stack<char> st;
+    for (char c : s) {
+        if (c == '(' || c == '{' || c == '[') {
+            st.push(c);                       // an opener: remember it
+        } else {
+            if (st.empty()) return false;     // a closer with nothing open
+            char o = st.top();
+            st.pop();
+            if (c == ')' && o != '(') return false;
+            if (c == '}' && o != '{') return false;
+            if (c == ']' && o != '[') return false;
+        }
+    }
+    return st.empty();                        // everything got closed
+}`]],
+ bits:[['pop()','Removes the item but doesn\'t give it to you. Read <code>top()</code> (or <code>front()</code>) first, then <code>pop()</code>.'],
+  ['st.empty()','True if nothing is inside. Calling <code>top()</code> on an empty stack crashes, so check first.'],
+  ['deque<int>','A "double-ended queue": push and pop at both ends.']],
+ tips:[`Stack signals: matching brackets, undo, "most recent", "next greater element" (look up "monotonic stack" once you're comfy).`,
+  `Queue signals: "process in order", "level by level". BFS in the Trees and Graphs chapters runs on a queue.`],
+ quiz:[['Push 1, 2, 3 onto a stack, then pop once. What\'s on top?',['1','2','3'],1,'3 was last in, so it left first. 2 is now on top.'],
+  ['The line at a chai stall is a…',['Queue','Stack','Hash map'],0,'First come, first served: first in, first out.'],
+  ['What does pop() return in C++?',['Nothing','The removed item','true or false'],0,'Read top() or front() before you pop.']],
+ prac:[['Valid Parentheses','valid-parentheses','Easy'],['Implement Queue using Stacks','implement-queue-using-stacks','Easy'],['Min Stack','min-stack','Medium'],['Evaluate Reverse Polish Notation','evaluate-reverse-polish-notation','Medium'],['Daily Temperatures','daily-temperatures','Medium']]
+},
+{
+ id:'linked-lists', st:'tools', t:'Linked lists', m:35,
+ lead:'Items that point to the next item, instead of sitting side by side.',
+ idea:`<p>Each item (a <b>node</b>) holds a value and an arrow (a <b>pointer</b>) to the next node. The last node points to nothing, called <code>nullptr</code>.</p>
+<p>Inserting or removing is cheap once you're at the right spot: just redirect an arrow. But you can't jump to item 5. You have to follow arrows from the start, which is O(n).</p>`,
+ an:`<p>A treasure hunt. Each clue tells you where the next clue is hidden. You can't skip to clue 7, you follow the chain. To add a new clue in the middle, you just rewrite one note so it points to the new clue.</p>`,
+ cost:[['Reach item k','s','O(n)'],['Insert or remove (when already there)','f','O(1)'],['Add at the front','f','O(1)']],
+ demo:'linked', dnote:'Reversing a linked list is the most-asked linked list question. Step through how three pointers flip every arrow.',
+ code:[['The node, walking, and reversing', String.raw`// LeetCode gives you this definition:
+struct ListNode {
+    int val;
+    ListNode* next;      // arrow to the next node (or nullptr)
+};
+
+// walk through every node
+void printList(ListNode* head) {
+    ListNode* cur = head;
+    while (cur != nullptr) {
+        cout << cur->val << " ";
+        cur = cur->next;           // follow the arrow
+    }
+}
+
+// reverse the list
+ListNode* reverseList(ListNode* head) {
+    ListNode* prev = nullptr;
+    ListNode* cur = head;
+    while (cur) {
+        ListNode* nxt = cur->next;   // 1. remember where we were going
+        cur->next = prev;            // 2. flip the arrow backwards
+        prev = cur;                  // 3. move prev forward
+        cur = nxt;                   // 4. move cur forward
+    }
+    return prev;                     // prev is the new head
+}`],['Fast and slow pointers: find the middle', String.raw`ListNode* middle(ListNode* head) {
+    ListNode* slow = head;
+    ListNode* fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;          // 1 step
+        fast = fast->next->next;    // 2 steps
+    }
+    return slow;   // fast hit the end, so slow is halfway
+}`]],
+ bits:[['ListNode*','"The address of a ListNode": an arrow pointing at one. That\'s all a pointer is.'],
+  ['cur->val','Follow the arrow, then read <code>val</code>. Use <code>-&gt;</code> with pointers.'],
+  ['nullptr','An arrow to nothing. <code>while (cur)</code> is short for <code>while (cur != nullptr)</code>.'],
+  ['struct','A small custom type that groups some fields together.']],
+ tips:[`Draw boxes and arrows on paper. Every time. Even experienced people do.`,
+  `Fast/slow pointers: if they ever meet, the list has a cycle.`,
+  `Dummy node trick: create a fake node before the head, so you never need special code for "what if I'm changing the head?"`],
+ quiz:[['Cost of reaching the 5th node from the head?',['O(1)','O(n)','O(log n)'],1,'You have to follow the arrows one at a time.'],
+  ['While reversing, what do you do first in each loop?',['Save cur->next','Flip cur->next','Move prev'],0,'If you flip first, you lose the way to the rest of the list.'],
+  ['Slow moves 1, fast moves 2, and they meet. That means…',['There\'s a cycle','The list is sorted','The list is empty'],0,'In a straight list, fast just reaches the end. Only a loop lets it lap slow.']],
+ prac:[['Reverse Linked List','reverse-linked-list','Easy'],['Merge Two Sorted Lists','merge-two-sorted-lists','Easy'],['Linked List Cycle','linked-list-cycle','Easy'],['Middle of the Linked List','middle-of-the-linked-list','Easy'],['Remove Nth Node From End of List','remove-nth-node-from-end-of-list','Medium']]
+},
+{
+ id:'trees', st:'big', t:'Trees', m:45,
+ lead:'Like a linked list, but each node can branch.',
+ idea:`<p>A <b>binary tree</b> is made of nodes that each point to at most two children: <b>left</b> and <b>right</b>. The top node is the <b>root</b>. Nodes with no children are <b>leaves</b>.</p>
+<p>A <b>Binary Search Tree (BST)</b> adds a rule: everything on the left is smaller, everything on the right is bigger. So searching it works like binary search.</p>
+<p>Two ways to visit every node:</p>
+<ul><li><b>DFS</b> (depth first): go as deep as possible first. Comes in three orders: <b>preorder</b> (me, left, right), <b>inorder</b> (left, me, right), <b>postorder</b> (left, right, me).</li>
+<li><b>BFS</b> (breadth first): level by level, using a queue.</li></ul>`,
+ an:`<p>The folders on your laptop. To list every file, you open a folder, then go into each subfolder and do exactly the same thing. That's recursion, and it's DFS. Looking at everything one level deep, then two levels deep, is BFS.</p>`,
+ demo:'trees', dnote:'This is a BST. Pick a visiting order and step through it. Inorder has a nice surprise.',
+ code:[['The node, and the "ask both children" template', String.raw`struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+};
+
+// height of the tree
+int maxDepth(TreeNode* root) {
+    if (!root) return 0;               // empty tree has height 0
+    int l = maxDepth(root->left);      // ask the left side
+    int r = maxDepth(root->right);     // ask the right side
+    return 1 + max(l, r);              // me + the taller side
+}
+
+// inorder DFS: left, me, right
+void inorder(TreeNode* root, vector<int>& out) {
+    if (!root) return;
+    inorder(root->left, out);
+    out.push_back(root->val);
+    inorder(root->right, out);
+}`],['BFS: level by level with a queue', String.raw`vector<vector<int>> levelOrder(TreeNode* root) {
+    vector<vector<int>> res;
+    if (!root) return res;
+    queue<TreeNode*> q;
+    q.push(root);
+    while (!q.empty()) {
+        int size = q.size();          // how many nodes are on this level
+        vector<int> level;
+        for (int i = 0; i < size; i++) {
+            TreeNode* node = q.front();
+            q.pop();
+            level.push_back(node->val);
+            if (node->left) q.push(node->left);
+            if (node->right) q.push(node->right);
+        }
+        res.push_back(level);
+    }
+    return res;
+}`]],
+ bits:[['!root','True when root is <code>nullptr</code>, meaning there\'s no node here.'],
+  ['queue<TreeNode*>','A queue of arrows to nodes.']],
+ tips:[`Nearly every tree problem: "what do I need from my left child and my right child, and how do I combine them?" Then handle the empty node as the base case.`,
+  `"Level", "nearest", "minimum depth" → BFS. Most others → DFS recursion.`,
+  `BST + inorder = sorted order. Validate-BST and kth-smallest problems use this.`],
+ quiz:[['Inorder traversal of a BST gives…',['Sorted order','Reverse order','Level order'],0,'Left (smaller), me, right (bigger), at every node.'],
+  ['BFS on a tree uses a…',['Queue','Stack','Hash map'],0,'Nodes are processed in the order they were discovered, level by level.'],
+  ['The usual base case in tree recursion is…',['An empty (null) node','The root','A node with two children'],0,'"if (!root) return …" appears in almost every tree solution.']],
+ prac:[['Maximum Depth of Binary Tree','maximum-depth-of-binary-tree','Easy'],['Invert Binary Tree','invert-binary-tree','Easy'],['Same Tree','same-tree','Easy'],['Binary Tree Level Order Traversal','binary-tree-level-order-traversal','Medium'],['Validate Binary Search Tree','validate-binary-search-tree','Medium'],['Lowest Common Ancestor of a BST','lowest-common-ancestor-of-a-binary-search-tree','Medium']]
+},
+{
+ id:'heaps', st:'big', t:'Heaps', m:30,
+ lead:'A container that always hands you the biggest (or smallest) item first.',
+ idea:`<p>A <b>heap</b>, called <code>priority_queue</code> in C++, is a bag that always lets you grab the biggest item instantly. Adding or removing costs O(log n). Looking at the top costs O(1).</p>
+<p>Perfect for "top K", "K-th largest", and "keep handling whatever's most important next".</p>`,
+ an:`<p>A hospital emergency room. Patients aren't seen in arrival order. Whoever is most urgent goes next, no matter when they walked in. New patients slot into the right place in the waiting order without everyone re-queuing.</p>`,
+ cost:[['Look at the top','f','O(1)'],['Push','m','O(log n)'],['Pop the top','m','O(log n)']],
+ demo:'heaps', dnote:'Push some numbers and pop the top. Then switch to a min-heap and try again.',
+ code:[['Max-heap and min-heap', String.raw`priority_queue<int> maxHeap;                  // biggest on top
+maxHeap.push(5); maxHeap.push(1); maxHeap.push(8);
+cout << maxHeap.top();   // 8
+maxHeap.pop();           // removes 8
+
+priority_queue<int, vector<int>, greater<int>> minHeap;   // smallest on top
+minHeap.push(5); minHeap.push(1); minHeap.push(8);
+cout << minHeap.top();   // 1`],['K-th largest element', String.raw`int findKthLargest(vector<int>& nums, int k) {
+    priority_queue<int, vector<int>, greater<int>> h;   // min-heap
+    for (int x : nums) {
+        h.push(x);
+        if (h.size() > k) h.pop();   // kick out the smallest
+    }
+    return h.top();   // the smallest of the k biggest = k-th largest
+}`]],
+ bits:[['priority_queue<int>','Max-heap by default.'],
+  ['<int, vector<int>, greater<int>>','The long form that turns it into a min-heap. Just memorise it.'],
+  ['priority_queue<pair<int,int>>','Pairs are compared by <code>.first</code>, then <code>.second</code>. Handy for (distance, node) or (count, value).']],
+ tips:[`"K largest" → min-heap of size k. (It feels backwards, but the heap top is the one to kick out.) "K smallest" → max-heap of size k.`,
+  `Keeping the heap at size k makes it O(n log k) instead of O(n log n).`],
+ quiz:[['What\'s on top of priority_queue<int> by default?',['The largest','The smallest','The newest'],0,'C++ defaults to a max-heap.'],
+  ['Cost of push or pop on a heap?',['O(log n)','O(1)','O(n)'],0,'The heap is a tree, and fixing it up after a change walks one path from top to bottom.'],
+  ['To find the k-th largest, keep a…',['Min-heap of size k','Max-heap of size k','Sorted vector'],0,'The min-heap holds the k biggest so far, and its top is the smallest of those.']],
+ prac:[['Last Stone Weight','last-stone-weight','Easy'],['Kth Largest Element in an Array','kth-largest-element-in-an-array','Medium'],['K Closest Points to Origin','k-closest-points-to-origin','Medium'],['Top K Frequent Elements','top-k-frequent-elements','Medium'],['Task Scheduler','task-scheduler','Medium']]
+},
+{
+ id:'graphs', st:'big', t:'Graphs', m:45,
+ lead:'Dots connected by lines. Trees, maps, grids and friend networks are all graphs.',
+ idea:`<p>A graph is <b>nodes</b> (dots) connected by <b>edges</b> (lines). A tree is a graph without loops. General graphs can loop, so you must keep a <b>visited</b> record, or you'll walk in circles forever.</p>
+<p>Two ways to explore:</p>
+<ul><li><b>BFS</b>: spread out in rings. The first time you reach something is the <b>shortest path</b> (in steps).</li>
+<li><b>DFS</b>: go as deep as you can, then back up. Great for "explore everything connected to here".</li></ul>
+<p><b>Grids are graphs too.</b> Each cell is a node, and its neighbours are up, down, left and right.</p>`,
+ an:`<p>BFS is dropping a stone in a pond: the ripple reaches everything 1 step away, then 2 steps away, and so on. DFS is exploring a maze by always taking the next unexplored corridor until a dead end, then backing up to the last junction.</p>`,
+ demo:'graphs', dnote:'BFS from S to E on a grid. Dark cells are walls. Numbers show how many steps it took to reach each cell.',
+ code:[['BFS: shortest steps from a start node', String.raw`// adj[u] = list of u's neighbours (an "adjacency list")
+vector<int> bfs(int start, vector<vector<int>>& adj) {
+    vector<int> dist(adj.size(), -1);   // -1 means "not visited yet"
+    queue<int> q;
+    dist[start] = 0;
+    q.push(start);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int v : adj[u]) {
+            if (dist[v] == -1) {        // first time reaching v
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+    return dist;
+}`],['DFS on a grid: Number of Islands', String.raw`void sink(vector<vector<char>>& g, int r, int c) {
+    if (r < 0 || c < 0 || r >= g.size() || c >= g[0].size()) return;  // off the map
+    if (g[r][c] != '1') return;    // water, or already visited
+    g[r][c] = '0';                 // mark as visited
+    sink(g, r + 1, c);
+    sink(g, r - 1, c);
+    sink(g, r, c + 1);
+    sink(g, r, c - 1);
+}
+
+int numIslands(vector<vector<char>>& g) {
+    int count = 0;
+    for (int r = 0; r < g.size(); r++)
+        for (int c = 0; c < g[0].size(); c++)
+            if (g[r][c] == '1') {
+                count++;           // found a new island
+                sink(g, r, c);     // sink all of it so we don't count it again
+            }
+    return count;
+}`]],
+ bits:[['vector<int> dist(n, -1)','n boxes, all set to -1.'],
+  ['g[r][c]','Row r, column c of a grid. <code>g.size()</code> is the number of rows, <code>g[0].size()</code> the number of columns.'],
+  ['for without { }','If a loop or if has only one statement inside, the braces are optional.']],
+ tips:[`"Shortest path" or "minimum steps" with no weights → BFS.`,
+  `"Count connected groups", "islands", "can I reach…" → DFS (or BFS).`,
+  `In BFS, mark a node visited when you <b>push</b> it, not when you pop it, or it can get pushed twice.`,
+  `Next step once you're comfy: "topological sort" for course/dependency ordering (Course Schedule).`],
+ quiz:[['Shortest number of steps in an unweighted graph?',['BFS','DFS','Sorting'],0,'BFS reaches everything at distance 1, then 2, so the first visit is the shortest.'],
+  ['Why keep a visited record?',['So loops don\'t make you go round forever','To sort the nodes','To save time on trees only'],0,'Graphs can have cycles. Without it, you\'d revisit nodes endlessly.'],
+  ['In a grid, how many neighbours does a middle cell usually have?',['4','2','8'],0,'Up, down, left and right (unless the problem also allows diagonals).']],
+ prac:[['Flood Fill','flood-fill','Easy'],['Number of Islands','number-of-islands','Medium'],['Max Area of Island','max-area-of-island','Medium'],['Rotting Oranges','rotting-oranges','Medium'],['Course Schedule','course-schedule','Medium']]
+},
+{
+ id:'dp', st:'big', t:'Dynamic programming', m:50,
+ lead:'Recursion that remembers its answers so it never solves the same thing twice.',
+ idea:`<p>Some problems, solved with plain recursion, end up solving the same smaller problem over and over. <b>Dynamic programming (DP)</b> just saves each answer the first time.</p>
+<p>The 4-step recipe:</p>
+<ul><li><b>Define</b> dp[i] in plain words. ("dp[i] = number of ways to reach step i.")</li>
+<li><b>Relate</b> it to smaller answers. ("dp[i] = dp[i-1] + dp[i-2].")</li>
+<li><b>Base cases</b>: the smallest answers you know directly.</li>
+<li><b>Fill</b> from small to big, then return the answer you need.</li></ul>`,
+ an:`<p>Someone writes 1+1+1+1+1+1 on a board and asks for the total. You count: 6. They add another "+1". You don't recount from scratch, you say 7, because you remembered the 6. That's DP.</p>`,
+ demo:'dp', dnote:'Climbing stairs: you can take 1 or 2 steps at a time. How many different ways to reach the top? Each box is built from the two before it.',
+ code:[['Climbing stairs', String.raw`// dp[i] = number of ways to reach step i
+int climbStairs(int n) {
+    if (n <= 2) return n;
+    vector<int> dp(n + 1);
+    dp[1] = 1;                          // just one 1-step
+    dp[2] = 2;                          // 1+1, or 2
+    for (int i = 3; i <= n; i++) {
+        dp[i] = dp[i - 1] + dp[i - 2];  // last move was a 1-step or a 2-step
+    }
+    return dp[n];
+}`],['House robber: can\'t rob two neighbours', String.raw`// best = most money using houses so far
+int rob(vector<int>& nums) {
+    int prev2 = 0, prev1 = 0;   // best up to i-2, best up to i-1
+    for (int x : nums) {
+        int cur = max(prev1,         // skip this house
+                      prev2 + x);    // rob it (so the neighbour was skipped)
+        prev2 = prev1;
+        prev1 = cur;
+    }
+    return prev1;
+}`]],
+ bits:[['vector<int> dp(n + 1)','n + 1 boxes, all 0, so that <code>dp[n]</code> exists.'],
+  ['long long','A bigger integer type. Use it when answers might pass about 2.1 billion.'],
+  ['2D DP','For two strings or a grid, use <code>vector&lt;vector&lt;int&gt;&gt; dp(rows, vector&lt;int&gt;(cols, 0))</code> and think about <code>dp[i][j]</code>.']],
+ tips:[`Signals: "how many ways", "minimum cost", "maximum profit", "can you reach", where you make a choice at each step.`,
+  `Stuck? Write the plain recursion first. Spot the repeated calls. Add a memo (a map or vector saving answers). That's already DP.`,
+  `DP is the hardest topic for everyone. About 6 to 8 classic problems cover most interviews, so learn those well rather than trying to "get" DP in general.`],
+ quiz:[['DP is basically…',['Recursion plus remembering answers','A kind of sorting','A data structure'],0,'Same subproblems, solved once each.'],
+  ['With 1 or 2 steps at a time, how many ways to climb 4 stairs?',['4','5','6'],1,'dp[3] = 3, dp[4] = dp[3] + dp[2] = 3 + 2 = 5.'],
+  ['First step of the DP recipe?',['Define dp[i] in plain words','Write the for loop','Pick a data structure'],0,'If you can\'t say what dp[i] means, the rest won\'t make sense.']],
+ prac:[['Climbing Stairs','climbing-stairs','Easy'],['Min Cost Climbing Stairs','min-cost-climbing-stairs','Easy'],['House Robber','house-robber','Medium'],['Coin Change','coin-change','Medium'],['Unique Paths','unique-paths','Medium'],['Longest Common Subsequence','longest-common-subsequence','Medium']]
+},
+{
+ id:'game-plan', st:'end', t:'Interview game plan', m:15,
+ lead:'How to attack a problem you\'ve never seen, plus a 3-week plan.',
+ panels:[['The method',`<h2>Six steps for any problem</h2>
+<ol class="ol">
+<li><b>Repeat it back</b> in your own words. Ask: how big is the input? Negatives? Duplicates? Can it be empty?</li>
+<li><b>Do a tiny example by hand.</b> This is where you notice the pattern.</li>
+<li><b>Say the brute force out loud</b>, with its Big-O. It's totally fine to start here; interviewers expect it.</li>
+<li><b>Spot the pattern</b> (see the cheat sheet) and improve.</li>
+<li><b>Code it while talking.</b> Clear names like <code>left</code>, <code>count</code>, <code>seen</code>.</li>
+<li><b>Test it</b> on your example plus one edge case: empty, one item, all the same.</li>
+</ol>
+<div class="box an"><h3>Think of it like…</h3><p>A doctor's visit. They don't operate the moment you walk in. They ask questions, examine, say what they think it is, then treat. Interviewers grade the thinking as much as the code.</p></div>`],
+ ['Pattern cheat sheet',`<h2>If you see this, try that</h2><div class="sheet">
+<div><span>"pair", "seen before", "count", "group", "duplicate"</span><b>Hash map / set</b></div>
+<div><span>Sorted array, pair or triplet sum, palindrome</span><b>Two pointers</b></div>
+<div><span>Contiguous subarray or substring, longest / shortest</span><b>Sliding window</b></div>
+<div><span>Sorted + find, or "smallest X that works"</span><b>Binary search</b></div>
+<div><span>All subsets, combinations, orderings</span><b>Backtracking</b></div>
+<div><span>Brackets, undo, "next greater"</span><b>Stack</b></div>
+<div><span>Top K, K-th largest, "always the best next"</span><b>Heap</b></div>
+<div><span>Anything on a tree</span><b>Recursion on left and right</b></div>
+<div><span>Shortest steps, levels, spreading on a grid</span><b>BFS</b></div>
+<div><span>Connected groups, islands, explore everything</span><b>DFS</b></div>
+<div><span>How many ways, min cost, max profit with choices</span><b>Dynamic programming</b></div>
+<div><span>Overlapping intervals, schedules</span><b>Sort, then sweep</b></div>
+</div>`],
+ ['3-week plan',`<h2>Fast track, about 1.5 hours a day</h2>
+<ol class="ol">
+<li><b>Week 1:</b> Start here → Hash maps. Two Easy problems a day. Focus on reading C++ comfortably.</li>
+<li><b>Week 2:</b> Two pointers → Linked lists. Two or three problems a day, start mixing in Mediums.</li>
+<li><b>Week 3:</b> Trees → DP. Then a mixed bag: pick random problems and name the pattern before coding.</li>
+<li><b>Every day:</b> the 20-minute rule. Stuck for 20 minutes? Read the solution, understand it, close it, and re-code it from memory the next day.</li>
+<li><b>After that:</b> work through a well-known list like the <a href="https://neetcode.io/practice" target="_blank" rel="noopener">NeetCode 150</a>, which is grouped by the same patterns you just learned.</li>
+</ol>`]],
+ quiz:[['Interviewer gives you a problem. Your first move?',['Ask questions and repeat it back','Start coding immediately','Say the optimal answer straight away'],0,'Clarifying shows good thinking and catches edge cases before they bite.'],
+  ['"Longest substring with at most 2 distinct characters." Which pattern?',['Sliding window','Binary search','Heap'],0,'Longest + substring (contiguous) + a rule to keep = sliding window, with a hash map to count characters.'],
+  ['"Minimum number of moves for a knight to reach a square." Which pattern?',['BFS','DP on strings','Two pointers'],0,'Minimum steps, no weights: BFS from the start square.']]
+}
+];
+
+/* ---------------- HELPERS ---------------- */
+const KW = /("[^"]*"|'[^']*')|\b(int|bool|char|void|string|vector|return|if|else|for|while|const|struct|class|public|unordered_map|unordered_set|map|set|stack|queue|deque|priority_queue|pair|true|false|nullptr|long|using|namespace|auto|greater)\b|\b(\d+)\b/g;
+const hl = code => esc(code).split('\n').map(line => {
+  const i = line.indexOf('//');
+  const a = i < 0 ? line : line.slice(0, i), b = i < 0 ? '' : line.slice(i);
+  return a.replace(KW, (m, s, k, n) => s ? `<span class=s>${s}</span>` : k ? `<span class=k>${k}</span>` : `<span class=n>${n}</span>`) + (b ? `<span class=c>${b}</span>` : '');
+}).join('\n');
+
+const row = (a, cls = [], tags = [], btn = false, off = 0) => `<div class=row>${a.map((v, i) => { const t = btn ? 'button' : 'div'; return `<${t} class="cell ${cls[i] || ''}"${btn ? ` aria-label="Read box ${i}"` : ''}><b>${esc(v)}</b><small>${i + off}</small><em>${tags[i] || ''}</em></${t}>`; }).join('')}</div>`;
+
+function stepper(el, make, extra = '') {
+  el.innerHTML = extra + `<div class=stage></div><p class=note aria-live=polite></p><div class="ctrl sctl"><button class=btn data-a=b>← Back</button><button class="btn pri" data-a=n>Next step →</button><button class=btn data-a=r>Restart</button><span class=cnt></span></div>`;
+  let F = make(), i = 0;
+  const st = el.querySelector('.stage'), no = el.querySelector('.note'), cn = el.querySelector('.cnt');
+  const bb = el.querySelector('[data-a=b]'), nb = el.querySelector('[data-a=n]');
+  const draw = () => { st.innerHTML = F[i].h; no.innerHTML = F[i].n; cn.textContent = `Step ${i + 1} of ${F.length}`; bb.disabled = i == 0; nb.disabled = i == F.length - 1; };
+  el.querySelector('.sctl').addEventListener('click', e => {
+    const a = e.target.closest('button')?.dataset.a; if (!a) return;
+    if (a == 'b' && i > 0) i--; if (a == 'n' && i < F.length - 1) i++; if (a == 'r') i = 0; draw();
+  });
+  draw();
+  return () => { F = make(); i = 0; draw(); };
+}
+const pick = (a, b) => a + (b ? '/' + b : '');
+
+/* ---------------- DEMOS ---------------- */
+const D = {};
+
+D.bigo = el => {
+  el.innerHTML = `<label class=cap for=bn>Input size n = <b id=bnv></b></label><input type=range id=bn min=1 max=1000 value=20><div id=bbars></div><p class=note id=bnote></p>`;
+  const f = [['O(1)', n => 1, 'var(--mint)'], ['O(log n)', n => Math.max(1, Math.ceil(Math.log2(n))), 'var(--mint)'], ['O(n)', n => n, 'var(--blue)'], ['O(n log n)', n => Math.ceil(n * Math.max(1, Math.log2(n))), 'var(--sun)'], ['O(n²)', n => n * n, 'var(--coral)']];
+  const draw = () => {
+    const n = +el.querySelector('#bn').value, mx = n * n || 1;
+    el.querySelector('#bnv').textContent = n;
+    el.querySelector('#bbars').innerHTML = f.map(([k, fn, c]) => { const v = fn(n); return `<div class=brow><span>${k}</span><div class=track><i style="width:${Math.max(1.2, v / mx * 100)}%;background:${c}"></i></div><b>${v.toLocaleString()}</b></div>`; }).join('');
+    el.querySelector('#bnote').innerHTML = `With n = ${n}: going through the list once is <b>${n.toLocaleString()}</b> steps, but comparing every pair is <b>${(n * n).toLocaleString()}</b>. Push it to 1,000 and the red bar swallows everything. At n = 100,000, O(n²) would be 10 billion steps, about 100 seconds.`;
+  };
+  el.querySelector('#bn').addEventListener('input', draw); draw();
+};
+
+D.arrays = el => {
+  let a = [7, 3, 9, 1, 5], cls = [], msg = 'Click any box to read it.';
+  el.innerHTML = `<div class=stage></div><p class=note aria-live=polite></p><div class=ctrl><button class=btn data-a=pe>Add to end</button><button class=btn data-a=pf>Add to front</button><button class=btn data-a=re>Remove from end</button><button class=btn data-a=rf>Remove from front</button></div>`;
+  const st = el.querySelector('.stage'), no = el.querySelector('.note');
+  const draw = () => { st.innerHTML = a.length ? row(a, cls, [], true) : '<p class=cap>The array is empty.</p>'; no.innerHTML = msg; };
+  st.addEventListener('click', e => {
+    const c = e.target.closest('.cell'); if (!c) return;
+    const i = [...st.querySelectorAll('.cell')].indexOf(c);
+    cls = []; cls[i] = 'hi';
+    msg = `<code>arr[${i}]</code> is <b>${a[i]}</b>. That took <b>1 step</b>: the computer jumps straight to box ${i}. O(1).`; draw();
+  });
+  el.querySelector('.ctrl').addEventListener('click', e => {
+    const k = e.target.closest('button')?.dataset.a; if (!k) return;
+    const v = 1 + Math.floor(Math.random() * 9);
+    if ((k == 'pe' || k == 'pf') && a.length >= 9) { msg = 'The row is full for this demo. Remove something first.'; draw(); return; }
+    if ((k == 're' || k == 'rf') && !a.length) { msg = 'Nothing left to remove. Add something.'; draw(); return; }
+    if (k == 'pe') { a.push(v); cls = []; cls[a.length - 1] = 'ok'; msg = `Added ${v} at the end: <b>1 step</b>. Nothing else moved. O(1).`; }
+    if (k == 'pf') { a.unshift(v); cls = a.map((_, i) => i ? 'mv' : 'ok'); msg = `Added ${v} at the front. Every yellow box had to shift one place right: <b>${a.length - 1} moves</b>. O(n).`; }
+    if (k == 're') { const x = a.pop(); cls = []; msg = `Removed ${x} from the end: <b>1 step</b>. O(1).`; }
+    if (k == 'rf') { const x = a.shift(); cls = a.map(() => 'mv'); msg = `Removed ${x} from the front. The ${a.length} yellow boxes each slid one place left: <b>${a.length} moves</b>. O(n).`; }
+    draw();
+  });
+  draw();
+};
+
+D.strings = el => {
+  el.innerHTML = `<div class=inp><label>Word 1<input id=w1 value="listen" maxlength=20 autocomplete=off></label><label>Word 2<input id=w2 value="silent" maxlength=20 autocomplete=off></label></div><div class=stage></div><p class=note aria-live=polite></p>`;
+  const cnt = s => { const c = Array(26).fill(0); for (const ch of s.toLowerCase()) { const k = ch.charCodeAt(0) - 97; if (k >= 0 && k < 26) c[k]++; } return c; };
+  const draw = () => {
+    const x = el.querySelector('#w1').value, y = el.querySelector('#w2').value, a = cnt(x), b = cnt(y);
+    const used = a.map((v, i) => v || b[i] ? i : -1).filter(i => i >= 0);
+    const same = a.every((v, i) => v == b[i]) && used.length;
+    el.querySelector('.stage').innerHTML = `<p class=cap>Each cup: the letter, then its count in word 1, then in word 2.</p><div class=cups>${used.map(i => `<div class="cup ${a[i] == b[i] ? 'ok' : 'bad'}"><span>${String.fromCharCode(97 + i)}</span><b>${a[i]}</b><b>${b[i]}</b></div>`).join('') || '<p class=cap>Type some letters.</p>'}</div>`;
+    el.querySelector('.note').innerHTML = same ? `<b>Anagrams!</b> Every cup matches. We only looked at each letter once, so this is O(n).` : used.length ? `Not anagrams. The red cups have different counts.` : '';
+  };
+  el.querySelectorAll('input').forEach(i => i.addEventListener('input', draw)); draw();
+};
+
+D.hashing = el => {
+  const H = Array.from({length: 8}, () => []);
+  const sum = s => [...s].reduce((t, c) => t + c.charCodeAt(0), 0);
+  ['Sam', 'Lee', 'Ana'].forEach(n => H[sum(n) % 8].push(n));
+  let lit = -1, msg = 'Every name gets turned into a hook number from 0 to 7 by adding up its letter codes and taking the remainder after dividing by 8.';
+  el.innerHTML = `<div class=inp><label>Name<input id=hn value="Zoe" maxlength=12 autocomplete=off></label><button class="btn pri" data-a=s>Store coat</button><button class=btn data-a=f>Find coat</button></div><div class=hooks></div><p class=note aria-live=polite></p>`;
+  const math = n => { const t = sum(n); return `${[...n].map(c => `${esc(c)}(${c.charCodeAt(0)})`).join(' + ')} = ${t}, and ${t} % 8 = <b>${t % 8}</b>`; };
+  const draw = () => {
+    el.querySelector('.hooks').innerHTML = H.map((ns, i) => `<div class="hook ${i == lit ? 'hi' : ''}"><small>hook ${i}</small>${ns.map(n => `<span>${esc(n)}</span>`).join('') || '<i>empty</i>'}</div>`).join('');
+    el.querySelector('.note').innerHTML = msg;
+  };
+  el.querySelector('.inp').addEventListener('click', e => {
+    const k = e.target.closest('button')?.dataset.a; if (!k) return;
+    const n = el.querySelector('#hn').value.trim();
+    if (!n) { msg = 'Type a name first.'; draw(); return; }
+    const h = sum(n) % 8; lit = h;
+    if (k == 's') {
+      if (H[h].includes(n)) msg = `${math(n)}. ${esc(n)} is already on hook ${h}.`;
+      else { H[h].push(n); msg = `${math(n)}. Hung it on hook ${h}.` + (H[h].length > 1 ? ` Someone was already there: that's a <b>collision</b>. They just share the hook, and it's still fast.` : ''); }
+    } else {
+      const ok = H[h].includes(n);
+      msg = `${math(n)}. Walked straight to hook ${h} and checked ${H[h].length} name${H[h].length == 1 ? '' : 's'} there: ${ok ? '<b>found it!</b>' : '<b>not there</b>, so it was never stored.'} The other 7 hooks were never touched.`;
+    }
+    draw();
+  });
+  draw();
+};
+
+D.twoptr = el => {
+  const a = [1, 3, 4, 6, 8, 11, 14];
+  const up = stepper(el, () => {
+    const t = parseInt(el.querySelector('#tt').value) || 0, F = [];
+    let L = 0, R = a.length - 1;
+    const snap = (n, ok) => F.push({h: row(a, a.map((_, i) => (i == L || i == R) ? (ok ? 'ok' : 'hi') : (i < L || i > R) ? 'lo' : ''), a.map((_, i) => i == L && i == R ? 'L R' : i == L ? 'L' : i == R ? 'R' : '')), n});
+    while (L < R) {
+      const s = a[L] + a[R];
+      if (s == t) { snap(`${a[L]} + ${a[R]} = ${s}. That's the target. <b>Found the pair!</b>`, 1); return F; }
+      if (s < t) { snap(`${a[L]} + ${a[R]} = ${s}. Too small. The only way to get bigger is to move <b>L right</b>.`); L++; }
+      else { snap(`${a[L]} + ${a[R]} = ${s}. Too big. The only way to get smaller is to move <b>R left</b>.`); R--; }
+    }
+    snap(`L and R met. No pair adds up to ${t}. We checked at most ${a.length - 1} pairs instead of all ${a.length * (a.length - 1) / 2}.`);
+    return F;
+  }, `<div class=inp><label>Target sum<input id=tt type=number value=17></label></div>`);
+  el.querySelector('#tt').addEventListener('input', up);
+};
+
+D.window = el => {
+  const a = [2, 1, 5, 1, 3, 2, 6, 1];
+  const up = stepper(el, () => {
+    let k = Math.min(6, Math.max(1, parseInt(el.querySelector('#wk').value) || 3));
+    const F = []; let sum = 0;
+    for (let i = 0; i < k; i++) sum += a[i];
+    let best = sum, bL = 0;
+    const tags = (L, R) => a.map((_, i) => i == L && i == R ? 'L R' : i == L ? 'L' : i == R ? 'R' : '');
+    F.push({h: row(a, a.map((_, i) => i < k ? 'win' : ''), tags(0, k - 1)), n: `First window: the first ${k} numbers add up to <b>${sum}</b>. Best so far: ${best}.`});
+    for (let R = k; R < a.length; R++) {
+      const out = a[R - k]; sum += a[R] - out;
+      if (sum > best) { best = sum; bL = R - k + 1; }
+      F.push({h: row(a, a.map((_, i) => i == R ? 'ok' : i == R - k ? 'bad' : (i > R - k && i < R) ? 'win' : ''), tags(R - k + 1, R)), n: `Slide right: <b>${out}</b> leaves (red), <b>${a[R]}</b> enters (green). Sum = ${sum}. Best so far: <b>${best}</b>.`});
+    }
+    F.push({h: row(a, a.map((_, i) => i >= bL && i < bL + k ? 'ok' : 'lo'), tags(bL, bL + k - 1)), n: `Done. The biggest sum of ${k} neighbours is <b>${best}</b>. Each number entered once and left once: O(n).`});
+    return F;
+  }, `<div class=inp><label>Window size k<input id=wk type=number min=1 max=6 value=3></label></div>`);
+  el.querySelector('#wk').addEventListener('input', up);
+};
+
+D.bsearch = el => {
+  const a = [3, 7, 11, 15, 19, 23, 28, 34, 41, 47, 52, 58, 63, 70, 77];
+  const up = stepper(el, () => {
+    const t = parseInt(el.querySelector('#bt').value) || 0, F = [];
+    let lo = 0, hi = a.length - 1, n = 0;
+    while (lo <= hi) {
+      const mid = lo + Math.floor((hi - lo) / 2); n++;
+      const cls = a.map((_, i) => i == mid ? (a[mid] == t ? 'ok' : 'hi') : (i < lo || i > hi) ? 'lo' : '');
+      const tg = a.map((_, i) => [i == lo ? 'lo' : '', i == mid ? 'mid' : '', i == hi ? 'hi' : ''].filter(Boolean).join(' '));
+      if (a[mid] == t) { F.push({h: row(a, cls, tg), n: `Middle is <b>${a[mid]}</b>. That's the target. <b>Found it in ${n} check${n > 1 ? 's' : ''}.</b>`}); return F; }
+      if (a[mid] < t) { F.push({h: row(a, cls, tg), n: `Middle is <b>${a[mid]}</b>, smaller than ${t}. Everything left of it is even smaller, so throw that half away: <b>lo = mid + 1</b>.`}); lo = mid + 1; }
+      else { F.push({h: row(a, cls, tg), n: `Middle is <b>${a[mid]}</b>, bigger than ${t}. Everything right of it is even bigger, so throw that half away: <b>hi = mid - 1</b>.`}); hi = mid - 1; }
+    }
+    F.push({h: row(a, a.map(() => 'lo')), n: `lo passed hi, so nothing is left to check. ${t} isn't in the list. That took ${n} checks out of ${a.length} items.`});
+    return F;
+  }, `<div class=inp><label>Find this number<input id=bt type=number value=52></label></div>`);
+  el.querySelector('#bt').addEventListener('input', up);
+};
+
+D.recursion = el => {
+  const up = stepper(el, () => {
+    const n = Math.min(6, Math.max(1, parseInt(el.querySelector('#rn').value) || 4)), F = [], st = [];
+    const draw = () => `<p class=cap>Top of the call stack</p><div class=stackv>${[...st].reverse().map(f => `<div class="frame ${f.c}">factorial(${f.k}) <span>→ ${f.s}</span></div>`).join('') || '<div class=frame><span>call stack is empty</span></div>'}</div>`;
+    for (let k = n; k >= 1; k--) {
+      st.push({k, s: k == 1 ? '1' : `${k} × factorial(${k - 1})`, c: k == 1 ? 'ok' : ''});
+      F.push({h: draw(), n: k == 1 ? `factorial(1) is the <b>base case</b>: return 1 straight away. Now the answers travel back down.` : `factorial(${k}) needs factorial(${k - 1}) first, so it waits and a new call goes on top.`});
+    }
+    let v = 1; st.pop();
+    for (let k = 2; k <= n; k++) {
+      const top = st[st.length - 1], nv = v * k;
+      top.s = `${k} × ${v} = ${nv}`; top.c = 'ok';
+      F.push({h: draw(), n: `factorial(${k - 1}) returned ${v} and left the stack. Now factorial(${k}) can finish: ${k} × ${v} = <b>${nv}</b>.`});
+      v = nv; st.pop();
+    }
+    F.push({h: draw(), n: `All done: factorial(${n}) = <b>${v}</b>. The stack is empty again.`});
+    return F;
+  }, `<div class=inp><label>n (1 to 6)<input id=rn type=number min=1 max=6 value=4></label></div>`);
+  el.querySelector('#rn').addEventListener('input', up);
+};
+
+D.sorting = el => {
+  stepper(el, () => {
+    const A = [2, 5, 9], B = [1, 6, 7], F = [], out = [];
+    let i = 0, j = 0;
+    const view = n => F.push({h: `<div class=lrow><span>Pile A</span>${row(A, A.map((_, x) => x < i ? 'lo' : x == i ? 'hi' : ''))}</div><div class=lrow><span>Pile B</span>${row(B, B.map((_, x) => x < j ? 'lo' : x == j ? 'hi' : ''))}</div><div class=lrow><span>Merged</span>${out.length ? row(out, out.map(() => 'ok')) : '<span class=cap>empty so far</span>'}</div>`, n});
+    view('Both piles are already sorted. The blue boxes are the top of each pile.');
+    while (i < A.length || j < B.length) {
+      let msg;
+      if (j >= B.length || (i < A.length && A[i] <= B[j])) { msg = j >= B.length ? `Pile B is empty, so take ${A[i]} from A.` : `Compare ${A[i]} and ${B[j]}. <b>${A[i]}</b> is smaller, take it.`; out.push(A[i++]); }
+      else { msg = i >= A.length ? `Pile A is empty, so take ${B[j]} from B.` : `Compare ${A[i]} and ${B[j]}. <b>${B[j]}</b> is smaller, take it.`; out.push(B[j++]); }
+      view(msg);
+    }
+    F[F.length - 1].n += ' <b>Merged and sorted!</b> Each item was looked at once, so merging is O(n).';
+    return F;
+  });
+};
+
+D.stacks = el => {
+  let s = [4, 9], q = [4, 9], msg = 'Try each button and watch which number leaves.';
+  el.innerHTML = `<div class=two><div><h4>Stack (pile of plates)</h4><div class="ctrl sb"><button class=btn data-a=sp>Push</button><button class=btn data-a=so>Pop</button></div><p class=cap style="margin-top:12px">top</p><div class=plates id=sv></div></div><div><h4>Queue (chai stall line)</h4><div class="ctrl sb"><button class=btn data-a=qp>Join at back</button><button class=btn data-a=qo>Serve front</button></div><div id=qv style="margin-top:12px"></div></div></div><p class=note aria-live=polite></p>`;
+  const draw = () => {
+    el.querySelector('#sv').innerHTML = [...s].reverse().map((v, i) => `<div class="plate ${i == 0 ? 'hi' : ''}">${v}</div>`).join('') || '<p class=cap>empty</p>';
+    el.querySelector('#qv').innerHTML = q.length ? row(q, q.map((_, i) => i == 0 ? 'hi' : ''), q.map((_, i) => [i == 0 ? 'front' : '', i == q.length - 1 && q.length > 1 ? 'back' : ''].join(''))) : '<p class=cap>empty</p>';
+    el.querySelector('.note').innerHTML = msg;
+  };
+  el.addEventListener('click', e => {
+    const k = e.target.closest('.sb button')?.dataset.a; if (!k) return;
+    const v = 10 + Math.floor(Math.random() * 90);
+    if (k == 'sp') { if (s.length > 6) msg = 'That pile is tall enough. Pop one.'; else { s.push(v); msg = `Pushed ${v} onto the top of the stack.`; } }
+    if (k == 'so') msg = s.length ? `Popped <b>${s.pop()}</b>: the last one in is the first one out.` : 'The stack is empty.';
+    if (k == 'qp') { if (q.length > 6) msg = 'The line is long enough. Serve someone.'; else { q.push(v); msg = `${v} joined the back of the line.`; } }
+    if (k == 'qo') msg = q.length ? `Served <b>${q.shift()}</b>: the first one in is the first one out.` : 'The queue is empty.';
+    draw();
+  });
+  draw();
+};
+
+D.linked = el => {
+  stepper(el, () => {
+    const vals = [1, 2, 3, 4], fl = [false, false, false, false], F = [];
+    let prev = -1, cur = 0, nxt = null;
+    const tag = i => [prev == i ? 'prev' : '', cur == i ? 'cur' : '', nxt == i ? 'nxt' : ''].filter(Boolean).join(' ');
+    const snap = n => {
+      let h = `<div class=ll><div class="cell nul"><b>null</b><small>&nbsp;</small><em>${tag(-1)}</em></div><span class=arr>${fl[0] ? '←' : ''}</span>`;
+      vals.forEach((v, i) => {
+        const c = (i == cur) ? 'hi' : fl[i] ? 'ok' : '';
+        h += `<div class="cell ${c}"><b>${v}</b><small>node</small><em>${tag(i)}</em></div>`;
+        if (i < 3) h += `<span class=arr>${!fl[i] ? '→' : fl[i + 1] ? '←' : ''}</span>`;
+      });
+      h += `<span class=arr>${!fl[3] ? '→' : ''}</span><div class="cell nul"><b>null</b><small>&nbsp;</small><em>${tag(4)}</em></div></div>`;
+      F.push({h, n});
+    };
+    snap('Start: <b>prev</b> = null, <b>cur</b> = the head (1). Every arrow points right.');
+    while (cur < 4) {
+      nxt = cur + 1; snap(`Save <b>nxt</b> = cur->next (${nxt < 4 ? vals[nxt] : 'null'}), so we don't lose the rest of the list.`);
+      fl[cur] = true; snap(`Flip: make ${vals[cur]} point back to ${prev < 0 ? 'null' : vals[prev]}. Green means already flipped.`);
+      prev = cur; cur = nxt; nxt = null;
+      snap(cur < 4 ? `Step forward: prev = ${vals[prev]}, cur = ${vals[cur]}.` : `Step forward: prev = ${vals[prev]}, cur = null.`);
+    }
+    F.push({h: F[F.length - 1].h, n: `cur is null, so we stop. <b>prev (4) is the new head</b>: 4 → 3 → 2 → 1 → null. One pass, O(n).`});
+    return F;
+  });
+};
+
+D.trees = el => {
+  const N = [{v: 8, x: 50, y: 13}, {v: 4, x: 25, y: 50}, {v: 12, x: 75, y: 50}, {v: 2, x: 12.5, y: 87}, {v: 6, x: 37.5, y: 87}, {v: 10, x: 62.5, y: 87}, {v: 14, x: 87.5, y: 87}];
+  const E = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]];
+  const O = {pre: ['Preorder', [8, 4, 2, 6, 12, 10, 14], 'me, then left, then right'], in: ['Inorder', [2, 4, 6, 8, 10, 12, 14], 'left, then me, then right'], post: ['Postorder', [2, 6, 4, 10, 14, 12, 8], 'left, then right, then me'], bfs: ['BFS', [8, 4, 12, 2, 6, 10, 14], 'level by level, left to right']};
+  let ord = 'in';
+  const tree = (seen, cur) => `<div class=tree><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden=true>${E.map(([a, b]) => `<line x1=${N[a].x} y1=${N[a].y} x2=${N[b].x} y2=${N[b].y} vector-effect=non-scaling-stroke />`).join('')}</svg>${N.map(n => `<div class="tnode ${n.v == cur ? 'hi' : seen.includes(n.v) ? 'ok' : ''}" style="left:${n.x}%;top:${n.y}%">${n.v}</div>`).join('')}</div>`;
+  const segs = () => Object.entries(O).map(([k, o]) => `<button class="btn ${k == ord ? 'on' : ''}" data-o=${k}>${o[0]}</button>`).join('');
+  const up = stepper(el, () => {
+    const [name, seq, rule] = O[ord], F = [{h: tree([], null), n: `<b>${name}</b>: at every node, visit ${rule}.`}];
+    seq.forEach((v, i) => F.push({h: tree(seq.slice(0, i + 1), v), n: `Visit <b>${v}</b>. Output so far: ${seq.slice(0, i + 1).join(', ')}` + (i == 6 && ord == 'in' ? '. <b>Sorted!</b> That\'s the BST superpower.' : i == 6 && ord == 'bfs' ? '. One level at a time, thanks to a queue.' : '')}));
+    return F;
+  }, `<div class="seg inp">${segs()}</div>`);
+  el.querySelector('.seg').addEventListener('click', e => {
+    const k = e.target.closest('button')?.dataset.o; if (!k) return;
+    ord = k; el.querySelector('.seg').innerHTML = segs(); up();
+  });
+};
+
+D.heaps = el => {
+  let h = [5, 1, 8, 3], mode = 'max', msg = 'This is a max-heap: the biggest number is always on top.';
+  el.innerHTML = `<div class=inp><label>Number<input id=hv type=number value=6></label><button class="btn pri" data-a=p>Push</button><button class=btn data-a=o>Pop the top</button><button class=btn data-a=m id=hm>Switch to min-heap</button></div><div class=stage></div><p class=note aria-live=polite></p>`;
+  const draw = () => {
+    const s = [...h].sort((a, b) => mode == 'max' ? b - a : a - b);
+    el.querySelector('.stage').innerHTML = s.length ? `<p class=cap>Inside it's a tree, but all you ever touch is the top. Shown in order here so it's easy to read.</p>${row(s, s.map((_, i) => i ? '' : 'hi'), s.map((_, i) => i ? '' : 'top'))}` : '<p class=cap>The heap is empty.</p>';
+    el.querySelector('.note').innerHTML = msg;
+    el.querySelector('#hm').textContent = mode == 'max' ? 'Switch to min-heap' : 'Switch to max-heap';
+  };
+  el.querySelector('.inp').addEventListener('click', e => {
+    const k = e.target.closest('button')?.dataset.a; if (!k) return;
+    if (k == 'p') { const v = parseInt(el.querySelector('#hv').value); if (isNaN(v)) msg = 'Type a number first.'; else if (h.length >= 9) msg = 'Plenty in there. Pop a few.'; else { h.push(v); msg = `Pushed ${v}. It slotted into place in O(log n) steps.`; } }
+    if (k == 'o') { if (!h.length) msg = 'Nothing to pop.'; else { const s = [...h].sort((a, b) => mode == 'max' ? b - a : a - b); h.splice(h.indexOf(s[0]), 1); msg = `Popped <b>${s[0]}</b>, the ${mode == 'max' ? 'biggest' : 'smallest'}. The next one moved up to the top.`; } }
+    if (k == 'm') { mode = mode == 'max' ? 'min' : 'max'; msg = `Now it's a ${mode}-heap: the ${mode == 'max' ? 'biggest' : 'smallest'} is always on top.`; }
+    draw();
+  });
+  draw();
+};
+
+D.graphs = el => {
+  const G = ['S..#.....', '.#.#.##..', '.#...#...', '.####.#.#', '......#.E', '.##.#....'];
+  const R = G.length, Cn = G[0].length, dist = G.map(r => [...r].map(() => -1));
+  let sr = 0, sc = 0, er = 0, ec = 0;
+  G.forEach((r, i) => [...r].forEach((ch, j) => { if (ch == 'S') { sr = i; sc = j; } if (ch == 'E') { er = i; ec = j; } }));
+  const qu = [[sr, sc]]; dist[sr][sc] = 0;
+  while (qu.length) { const [r, c] = qu.shift(); for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = r + dr, b = c + dc; if (a >= 0 && b >= 0 && a < R && b < Cn && G[a][b] != '#' && dist[a][b] < 0) { dist[a][b] = dist[r][c] + 1; qu.push([a, b]); } } }
+  stepper(el, () => {
+    const F = [], goal = dist[er][ec];
+    for (let d = 0; d <= goal; d++) {
+      let cnt = 0;
+      const h = `<div class=grid style="grid-template-columns:repeat(${Cn},minmax(0,1fr))">${G.map((r, i) => [...r].map((ch, j) => {
+        const v = dist[i][j];
+        if (ch == '#') return '<div class="gc w"></div>';
+        if (v == d) cnt++;
+        const lbl = ch == 'S' ? 'S' : ch == 'E' ? (v <= d ? v : 'E') : (v >= 0 && v <= d ? v : '');
+        const c = (ch == 'S' || ch == 'E') ? 'se' : v == d ? 'f' : (v >= 0 && v < d) ? 'v' : '';
+        return `<div class="gc ${c}">${lbl}</div>`;
+      }).join('')).join('')}</div>`;
+      F.push({h, n: d == 0 ? 'Start at S, distance 0. It goes in the queue.' : d == goal ? `Ring ${d}: <b>reached E in ${d} steps.</b> BFS spreads one ring at a time, so the first time it touches E is guaranteed to be the shortest path.` : `Ring ${d}: ${cnt} new cell${cnt == 1 ? '' : 's'} (blue) reached in exactly ${d} steps. Walls are skipped, and visited cells are never re-added.`});
+    }
+    return F;
+  });
+};
+
+D.dp = el => {
+  const up = stepper(el, () => {
+    const n = Math.min(15, Math.max(3, parseInt(el.querySelector('#dn').value) || 8)), F = [], dp = Array(n + 1).fill(null);
+    dp[1] = 1; dp[2] = 2;
+    const calls = [0, 1, 1]; for (let i = 3; i <= n; i++) calls[i] = 1 + calls[i - 1] + calls[i - 2];
+    const view = (cls, msg) => F.push({h: `<p class=cap>dp[i] = ways to reach step i</p>` + row(dp.slice(1).map(v => v == null ? '?' : v), cls, [], false, 1), n: msg});
+    view(dp.slice(1).map((v, i) => i < 2 ? 'ok' : 'lo'), 'Base cases: 1 way to reach step 1, and 2 ways to reach step 2 (1+1, or 2).');
+    for (let i = 3; i <= n; i++) {
+      dp[i] = dp[i - 1] + dp[i - 2];
+      view(dp.slice(1).map((v, j) => j + 1 == i ? 'hi' : (j + 1 == i - 1 || j + 1 == i - 2) ? 'win' : v == null ? 'lo' : ''), `dp[${i}] = dp[${i - 1}] + dp[${i - 2}] = ${dp[i - 1]} + ${dp[i - 2]} = <b>${dp[i]}</b>. (Your last move into step ${i} was either a 1-step or a 2-step.)`);
+    }
+    F[F.length - 1].n += ` <b>Answer: ${dp[n]} ways.</b> That took ${n - 2} additions. Plain recursion without remembering would make <b>${calls[n].toLocaleString()}</b> calls.`;
+    return F;
+  }, `<div class=inp><label>Number of stairs (3 to 15)<input id=dn type=number min=3 max=15 value=8></label></div>`);
+  el.querySelector('#dn').addEventListener('input', up);
+};
+
+/* ---------------- PAGES ---------------- */
+const main = $('#main'), side = $('#side');
+let cur = null, step = 0;
+const stepsOf = c => c.panels ? c.panels.map((p, i) => ['p' + i, p[0]]).concat(c.quiz ? [['quiz', 'Quick check']] : [])
+  : [['idea', 'The idea'], c.demo && ['demo', 'See it'], c.code && ['code', 'Code'], c.quiz && ['quiz', 'Quick check'], c.prac && ['prac', 'Practice']].filter(Boolean);
+
+function drawSide() {
+  let h = `<a href="#" class="home-link ${cur ? '' : 'on'}">Home and roadmap</a>`, last = '';
+  C.forEach(c => {
+    if (c.st != last) { last = c.st; h += `<h4 style="--c:${ST[c.st][1]}"><i></i>${ST[c.st][0]}</h4>`; }
+    h += `<a href="#${c.id}" class="${S.done.includes(c.id) ? 'done' : ''} ${cur && cur.id == c.id ? 'on' : ''}"><s></s>${esc(c.t)}</a>`;
+  });
+  side.innerHTML = h;
+  const d = S.done.filter(id => C.some(c => c.id == id)).length;
+  $('#pct').textContent = `${d} of ${C.length} done`;
+  $('#pbar').style.width = (d / C.length * 100) + '%';
+}
+
+function home() {
+  cur = null;
+  const next = C.find(c => !S.done.includes(c.id));
+  const started = S.done.length > 0;
+  const groups = Object.keys(ST).map(k => [k, C.filter(c => c.st == k)]);
+  main.innerHTML = `<section class=hero>
+    <h1>DSA, gently</h1>
+    <p>Data structures and algorithms with everyday analogies, small demos you can poke at, and C++ explained only when it shows up. Seventeen short chapters, one at a time.</p>
+    <div class=ctrl>${next ? `<a class=btn href="#${next.id}">${started ? 'Continue: ' + esc(next.t) : 'Start chapter one'} →</a>` : '<a class=btn href="#game-plan">All done. Review the game plan →</a>'}${started ? '<a class="btn ghost" href="#start">Back to the beginning</a>' : ''}</div>
+    <div class=how><em>Every chapter:</em><b>The idea</b><b>See it</b><b>Code</b><b>Quick check</b><b>Practice</b></div>
+  </section>
+  <div class=metro>${groups.map(([k, cs]) => `<div style="--c:${ST[k][1]}"><h3><i></i>${ST[k][0]}</h3><ol>${cs.map(c => `<li class="${S.done.includes(c.id) ? 'done' : ''}"><a href="#${c.id}"><b>${esc(c.t)}</b><small>about ${c.m} min${S.done.includes(c.id) ? ' · done' : ''}</small></a></li>`).join('')}</ol></div>`).join('')}</div>
+  <p class="foot" style="max-width:1100px;margin:40px auto 0">Progress is saved in this browser only. Practice links open LeetCode in a new tab.</p>`;
+  drawSide();
+}
+
+function chapter(c, s) {
+  cur = c; step = s;
+  const steps = stepsOf(c), [key] = steps[s], i = C.indexOf(c), nextC = C[i + 1];
+  const done = S.done.includes(c.id);
+  let body = '';
+  if (key[0] == 'p' && c.panels) body = c.panels[+key.slice(1)][1];
+  if (key == 'idea') {
+    body = `<h2>The idea</h2>${c.idea}<div class="box an"><h3>Think of it like…</h3>${c.an}</div>`;
+    if (c.cost) body += `<div class="box rem"><h3>How fast is each move?</h3><div class=cost>${c.cost.map(([a, k, b]) => `<div><span>${a}</span><span class="o ${k}">${b}</span></div>`).join('')}</div></div>`;
+    if (c.keys) body += `<div class="box cb"><h3>Remember</h3><ul>${c.keys.map(k => `<li>${k}</li>`).join('')}</ul></div>`;
+  }
+  if (key == 'demo') body = `<h2>See it</h2><p>${c.dnote}</p><div class=demo id=demo></div>`;
+  if (key == 'code') {
+    body = `<h2>The code</h2><p>Read the comments first. Everything unfamiliar is explained right below.</p>` + c.code.map(([t, src], j) => `<div class=codehead><h3>${esc(t)}</h3><button class=btn data-copy=${j}>Copy</button></div><pre><code style="all:unset">${hl(src)}</code></pre>`).join('');
+    body += `<div class="box cb"><h3>C++ bits in this code</h3><dl class=bits>${c.bits.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${d}</dd></div>`).join('')}</dl></div>`;
+  }
+  if (key == 'quiz') body = `<h2>Quick check</h2><p>Three questions. Tap an answer to see why.</p><div id=quiz>${c.quiz.map(([q, o], qi) => `<div class=q data-q=${qi}><h3>${esc(q)}</h3>${o.map((t, oi) => `<button class=btn data-o=${oi}>${esc(t)}</button>`).join('')}</div>`).join('')}</div><p class=score id=score></p>`;
+  if (key == 'prac') {
+    body = `<h2>Practice</h2>`;
+    if (c.tips) body += `<div class="box tip"><h3>Spot it in an interview</h3><ul>${c.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+    body += `<p>Do them in order. Tick each one off when you've solved it without peeking.</p><ul class=plist>${c.prac.map(([n, sl, d]) => `<li class="${S.prac.includes(sl) ? 'got' : ''}"><input type=checkbox id="p-${c.id}-${sl}" data-s="${sl}" ${S.prac.includes(sl) ? 'checked' : ''} aria-label="Mark ${esc(n)} solved"><a href="https://leetcode.com/problems/${sl}/" target="_blank" rel="noopener">${esc(n)}</a><span class="d ${d}">${d}</span></li>`).join('')}</ul>`;
+  }
+  const last = s == steps.length - 1;
+  main.innerHTML = `<article class=page>
+    <p class=kick style="--c:${ST[c.st][1]}"><i class=dot></i>${ST[c.st][0]} · about ${c.m} min ${done ? '<span class=donepill>Done ✓</span>' : ''}</p>
+    <h1>${esc(c.t)}</h1><p class=lead>${esc(c.lead)}</p>
+    <nav class=steps aria-label="Chapter steps">${steps.map(([, l], j) => `<button class="btn ${j == s ? 'on' : ''} ${j < s ? 'seen' : ''}" data-step=${j}>${l}</button>`).join('')}</nav>
+    <section class=panel>${body}</section>
+    <div class=nav>${s > 0 ? `<button class=btn data-step=${s - 1}>← ${steps[s - 1][1]}</button>` : i > 0 ? `<a class=btn href="#${C[i - 1].id}">← ${esc(C[i - 1].t)}</a>` : ''}
+    ${!last ? `<button class="btn pri" data-step=${s + 1}>Next: ${steps[s + 1][1]} →</button>` : `<button class="btn pri" id=finish>${nextC ? 'Mark done, next chapter →' : 'Mark done, back to roadmap →'}</button>`}</div>
+  </article>`;
+  if (key == 'demo') D[c.demo]($('#demo'));
+  drawSide();
+}
+
+/* ---------------- EVENTS ---------------- */
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-step]');
+  if (b) { chapter(cur, +b.dataset.step); main.scrollIntoView({block: 'start'}); window.scrollTo({top: 0}); return; }
+  if (e.target.closest('#finish')) {
+    if (!S.done.includes(cur.id)) S.done.push(cur.id); save();
+    const n = C[C.indexOf(cur) + 1]; location.hash = n ? n.id : ''; if (!n) home(); window.scrollTo({top: 0}); return;
+  }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) { const src = cur.code[+cp.dataset.copy][1]; try { navigator.clipboard.writeText(src).then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1500); }, () => { cp.textContent = 'Select and copy'; }); } catch (err) { cp.textContent = 'Select and copy'; } return; }
+  const ob = e.target.closest('.q [data-o]');
+  if (ob) {
+    const qd = ob.closest('.q'), qi = +qd.dataset.q, [, , ans, why] = cur.quiz[qi], oi = +ob.dataset.o;
+    if (qd.dataset.done) return;
+    qd.dataset.done = oi == ans ? 'r' : 'w';
+    qd.querySelectorAll('[data-o]').forEach(x => { if (+x.dataset.o == ans) x.classList.add('right'); else if (x == ob) x.classList.add('wrong'); });
+    qd.insertAdjacentHTML('beforeend', `<div class=why><b>${oi == ans ? 'Yes!' : 'Not quite.'}</b> ${esc(why)}</div>`);
+    const all = [...document.querySelectorAll('.q')];
+    if (all.every(x => x.dataset.done)) { const r = all.filter(x => x.dataset.done == 'r').length; $('#score').textContent = r == all.length ? `${r} out of ${all.length}. Nailed it.` : `${r} out of ${all.length}. Peek back at the idea, then carry on. No stress.`; }
+  }
+});
+main.addEventListener('change', e => {
+  const cb = e.target.closest('.plist input'); if (!cb) return;
+  const sl = cb.dataset.s;
+  S.prac = S.prac.filter(x => x != sl); if (cb.checked) S.prac.push(sl);
+  save();
+  document.querySelectorAll(`.plist input[data-s="${sl}"]`).forEach(x => x.closest('li').classList.toggle('got', cb.checked));
+});
+$('#menu').addEventListener('click', () => document.body.classList.toggle('open'));
+side.addEventListener('click', e => { if (e.target.closest('a')) document.body.classList.remove('open'); });
+document.addEventListener('keydown', e => {
+  if (!cur || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  const n = stepsOf(cur).length;
+  if (e.key == 'ArrowRight' && step < n - 1) { chapter(cur, step + 1); window.scrollTo({top: 0}); }
+  if (e.key == 'ArrowLeft' && step > 0) { chapter(cur, step - 1); window.scrollTo({top: 0}); }
+});
+addEventListener('claude:export', e => e.detail.setRows('#main', C.map(c => ({Chapter: c.t, Stage: ST[c.st][0], Minutes: String(c.m), Done: S.done.includes(c.id) ? 'yes' : 'no', Summary: c.lead, Practice: (c.prac || []).map(p => `${p[0]} (https://leetcode.com/problems/${p[1]}/)`).join('; ')}))));
+
+const route = () => { const id = location.hash.slice(1); const c = C.find(x => x.id == id); document.body.classList.remove('open'); if (c) chapter(c, 0); else home(); window.scrollTo({top: 0}); };
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
